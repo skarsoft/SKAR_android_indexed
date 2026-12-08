@@ -1,5 +1,7 @@
 package com.skar.indexed.editor
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -105,10 +107,10 @@ fun PenOptions(prefs: ToolPrefs, update: ((ToolPrefs) -> ToolPrefs) -> Unit, onR
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ToggleIcon(!hl, Icons.Default.Edit, "Pen") { update { it.copy(penTool = PenTool.PEN) } }
-        ToggleIcon(hl, Icons.Default.Brush, "Highlighter") { update { it.copy(penTool = PenTool.HIGHLIGHTER) } }
+        ToggleIcon(!hl, Icons.Default.Edit, stringResource(R.string.tool_pen)) { update { it.copy(penTool = PenTool.PEN) } }
+        ToggleIcon(hl, Icons.Default.Brush, stringResource(R.string.highlighter)) { update { it.copy(penTool = PenTool.HIGHLIGHTER) } }
         ColorChoice(
-            label = if (hl) "Highlighter color" else "Pen color",
+            label = if (hl) stringResource(R.string.highlighter_color) else stringResource(R.string.pen_color),
             current = if (hl) prefs.highlighterColor else prefs.penColor,
             recent = prefs.recentColors,
             withOpacity = false,
@@ -130,32 +132,32 @@ fun ShapeOptions(prefs: ToolPrefs, update: ((ToolPrefs) -> ToolPrefs) -> Unit, o
         horizontalArrangement = Arrangement.Start,
     ) {
         listOf(
-            ShapeKind.LINE to Icons.Default.HorizontalRule,
-            ShapeKind.ARROW to Icons.AutoMirrored.Default.ArrowRightAlt,
-            ShapeKind.RECTANGLE to Icons.Default.CropSquare,
-            ShapeKind.ELLIPSE to Icons.Default.Circle,
-        ).forEach { (kind, icon) ->
+            Triple(ShapeKind.LINE, Icons.Default.HorizontalRule, R.string.shape_line),
+            Triple(ShapeKind.ARROW, Icons.AutoMirrored.Default.ArrowRightAlt, R.string.shape_arrow),
+            Triple(ShapeKind.RECTANGLE, Icons.Default.CropSquare, R.string.shape_rectangle),
+            Triple(ShapeKind.ELLIPSE, Icons.Default.Circle, R.string.shape_ellipse),
+        ).forEach { (kind, icon, label) ->
             val selected = prefs.shapeKind == kind
             IconButton(
                 onClick = { update { it.copy(shapeKind = kind) } },
                 modifier = if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier,
-            ) { Icon(icon, kind.name.lowercase()) }
+            ) { Icon(icon, stringResource(label)) }
         }
         ColorChoice(
-            label = "Line color",
+            label = stringResource(R.string.line_color),
             current = prefs.shapeStrokeColor,
             recent = prefs.recentColors,
             withOpacity = false,
             onPick = { c -> update { it.copy(shapeStrokeColor = c) } },
             onRemember = onRememberColor,
         )
-        IconButton(onClick = { fillPicker = true }) { Icon(Icons.Default.FormatColorFill, "Fill") }
+        IconButton(onClick = { fillPicker = true }) { Icon(Icons.Default.FormatColorFill, stringResource(R.string.fill)) }
         ColorSwatch(prefs.shapeFillColor, Modifier.size(22.dp).clickable { fillPicker = true })
         WidthSlider(prefs.shapeStrokeWidth, 1f..20f) { w -> update { it.copy(shapeStrokeWidth = w) } }
     }
     if (fillPicker) {
         ColorPickerDialog(
-            title = "Fill",
+            title = stringResource(R.string.fill),
             initial = prefs.shapeFillColor,
             withOpacity = true,
             onPick = { c -> fillPicker = false; update { it.copy(shapeFillColor = c) } },

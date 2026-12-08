@@ -1,5 +1,8 @@
 package com.skar.indexed.ui.library
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -100,19 +103,19 @@ fun SubjectScreen(
         topBar = {
             TopAppBar(
                 title = { Text(subject?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Default.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(R.string.back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(),
                 actions = {
-                    IconButton(onClick = { dialog = "add" }) { Icon(Icons.Default.Add, "Add chapter") }
+                    IconButton(onClick = { dialog = "add" }) { Icon(Icons.Default.Add, stringResource(R.string.add_chapter)) }
                     Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
+                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; dialog = "rename" })
-                            DropdownMenuItem(text = { Text("Color") }, onClick = { menu = false; dialog = "color" })
-                            DropdownMenuItem(text = { Text("Clear all marks") }, onClick = { menu = false; dialog = "clear" })
-                            DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; transfer.share(ExportScope.Subject(subjectId)) })
-                            DropdownMenuItem(text = { Text("Save to file") }, onClick = { menu = false; transfer.saveToFile(ExportScope.Subject(subjectId)) })
-                            DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; dialog = "delete" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, onClick = { menu = false; dialog = "rename" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.color)) }, onClick = { menu = false; dialog = "color" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.clear_all_marks)) }, onClick = { menu = false; dialog = "clear" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; transfer.share(ExportScope.Subject(subjectId)) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.save_to_file)) }, onClick = { menu = false; transfer.saveToFile(ExportScope.Subject(subjectId)) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { menu = false; dialog = "delete" })
                         }
                     }
                 },
@@ -126,7 +129,7 @@ fun SubjectScreen(
                         enabled = scopeCards > 0,
                         modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).height(48.dp),
                     ) {
-                        Text(if (ticked.isEmpty()) "Test subject" else if (ticked.size == 1) "Test 1 chapter" else "Test ${ticked.size} chapters")
+                        Text(if (ticked.isEmpty()) stringResource(R.string.test_subject) else pluralStringResource(R.plurals.test_chapters, ticked.size, ticked.size))
                     }
                 }
             }
@@ -135,7 +138,7 @@ fun SubjectScreen(
     ) { padding ->
         when {
             chapters == null -> Unit
-            list.isEmpty() -> EmptyHint("No chapters yet.\nTap + to add one, for example \"Chapter 1\".", Modifier.padding(padding))
+            list.isEmpty() -> EmptyHint(stringResource(R.string.subject_empty), Modifier.padding(padding))
             else -> ReorderableList(
                 items = list,
                 key = { it.id },
@@ -162,11 +165,11 @@ fun SubjectScreen(
                                     Text(ch.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     CountLine(ch.cardCount, ch.learningCount)
                                 }
-                                Icon(Icons.Default.DragHandle, "Drag to reorder", handle.padding(16.dp), tint = MaterialTheme.colorScheme.outline)
+                                Icon(Icons.Default.DragHandle, stringResource(R.string.drag_to_reorder), handle.padding(16.dp), tint = MaterialTheme.colorScheme.outline)
                             }
                             DropdownMenu(expanded = chapterMenu?.id == ch.id, onDismissRequest = { chapterMenu = null }) {
-                                DropdownMenuItem(text = { Text("Rename") }, onClick = { chapterMenu = null; chapterDialog = "rename" to ch })
-                                DropdownMenuItem(text = { Text("Delete") }, onClick = { chapterMenu = null; chapterDialog = "delete" to ch })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, onClick = { chapterMenu = null; chapterDialog = "rename" to ch })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { chapterMenu = null; chapterDialog = "delete" to ch })
                             }
                         }
                         HorizontalDivider()
@@ -178,37 +181,37 @@ fun SubjectScreen(
 
     val s = subject
     when (dialog) {
-        "add" -> NameDialog("New chapter", "", "Add", { vm.addChapter(it); dialog = null }, { dialog = null })
-        "rename" -> NameDialog("Rename subject", s?.name.orEmpty(), "Rename", { vm.rename(it); dialog = null }, { dialog = null })
+        "add" -> NameDialog(stringResource(R.string.new_chapter), "", stringResource(R.string.add), { vm.addChapter(it); dialog = null }, { dialog = null })
+        "rename" -> NameDialog(stringResource(R.string.rename_subject), s?.name.orEmpty(), stringResource(R.string.rename), { vm.rename(it); dialog = null }, { dialog = null })
         "color" -> ColorPickerDialog(
-            title = "Subject color",
+            title = stringResource(R.string.subject_color),
             initial = s?.color ?: SUBJECT_COLORS[0],
             withOpacity = false,
             onPick = { vm.setColor(it or 0xFF000000.toInt()); dialog = null },
             onDismiss = { dialog = null },
         )
         "clear" -> ConfirmDialog(
-            "Clear all marks?",
-            "Every card in ${s?.name.orEmpty()} will no longer be marked as still learning.",
-            "Clear",
+            stringResource(R.string.clear_all_marks_title),
+            stringResource(R.string.clear_all_marks_text, s?.name.orEmpty()),
+            stringResource(R.string.clear),
             { vm.clearMarks(); dialog = null },
             { dialog = null },
         )
         "delete" -> ConfirmDialog(
-            "Delete ${s?.name.orEmpty()}?",
-            "${chaptersLabel(list.size)} and ${cardsLabel(list.sumOf { it.cardCount })} will be deleted.",
-            "Delete",
+            stringResource(R.string.delete_named, s?.name.orEmpty()),
+            stringResource(R.string.will_be_deleted_two, chaptersLabel(list.size), cardsLabel(list.sumOf { it.cardCount })),
+            stringResource(R.string.delete),
             { dialog = null; vm.delete(back) },
             { dialog = null },
         )
     }
     chapterDialog?.let { (kind, ch) ->
         when (kind) {
-            "rename" -> NameDialog("Rename chapter", ch.name, "Rename", { vm.renameChapter(ch.id, it); chapterDialog = null }, { chapterDialog = null })
+            "rename" -> NameDialog(stringResource(R.string.rename_chapter), ch.name, stringResource(R.string.rename), { vm.renameChapter(ch.id, it); chapterDialog = null }, { chapterDialog = null })
             "delete" -> ConfirmDialog(
-                "Delete ${ch.name}?",
-                "${cardsLabel(ch.cardCount)} will be deleted.",
-                "Delete",
+                stringResource(R.string.delete_named, ch.name),
+                stringResource(R.string.will_be_deleted, cardsLabel(ch.cardCount)),
+                stringResource(R.string.delete),
                 { vm.deleteChapter(ch.id); chapterDialog = null },
                 { chapterDialog = null },
             )
@@ -216,7 +219,7 @@ fun SubjectScreen(
     }
     if (testSheet) {
         TestSetupSheet(
-            title = if (ticked.isEmpty()) "Test ${s?.name.orEmpty()}" else "Test ${ticked.size} of ${list.size} chapters",
+            title = if (ticked.isEmpty()) stringResource(R.string.test_named, s?.name.orEmpty()) else pluralStringResource(R.plurals.test_some_chapters, list.size, ticked.size, list.size),
             cardCount = scopeCards,
             learningCount = scopeLearning,
             shuffle = shuffle,

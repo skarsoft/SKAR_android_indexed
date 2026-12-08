@@ -1,5 +1,7 @@
 package com.skar.indexed.ui.common
 
+import androidx.compose.ui.res.pluralStringResource
+import com.skar.indexed.R
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.skar.indexed.AppContainer
@@ -11,5 +13,8 @@ fun indexedApp(): IndexedApp = LocalContext.current.applicationContext as Indexe
 @Composable
 fun container(): AppContainer = indexedApp().container
 
-fun cardsLabel(n: Int) = if (n == 1) "1 card" else "$n cards"
-fun chaptersLabel(n: Int) = if (n == 1) "1 chapter" else "$n chapters"
+@Composable
+fun cardsLabel(n: Int) = pluralStringResource(R.plurals.cards, n, n)
+
+@Composable
+fun chaptersLabel(n: Int) = pluralStringResource(R.plurals.chapters, n, n)

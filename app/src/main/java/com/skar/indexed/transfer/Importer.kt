@@ -2,6 +2,8 @@
 
 package com.skar.indexed.transfer
 
+import com.skar.indexed.R
+import androidx.annotation.StringRes
 import androidx.room.withTransaction
 import com.skar.indexed.card.CardContent
 import com.skar.indexed.card.CardJson
@@ -24,7 +26,7 @@ import java.util.UUID
 import java.util.zip.ZipException
 import java.util.zip.ZipInputStream
 
-class ImportException(val userMessage: String) : Exception(userMessage)
+class ImportException(@StringRes val messageRes: Int) : Exception()
 
 data class ParsedImport(val manifest: ExportManifest, internal val extractedDir: File)
 
@@ -89,14 +91,14 @@ class Importer(private val db: IndexedDatabase, private val images: ImageStore, 
             if (manifest.formatVersion > EXPORT_FORMAT_VERSION ||
                 manifest.subjects.any { s -> s.chapters.any { c -> c.cards.any { it.content.version > com.skar.indexed.card.CARD_FORMAT_VERSION } } }
             ) {
-                throw ImportException("This file was made by a newer version of Indexed")
+                throw ImportException(R.string.import_newer)
             }
             if (manifest.kind == ExportKind.CHAPTER && (manifest.subjects.size != 1 || manifest.subjects[0].chapters.size != 1)) {
                 throw notIndexed()
             }
             val needed = manifest.subjects.flatMap { s -> s.chapters.flatMap { c -> c.cards.flatMap { it.content.imageFiles() } } }
             if (needed.any { !imageName.matches(it) || !File(dir, it).isFile }) {
-                throw ImportException("The file is incomplete")
+                throw ImportException(R.string.import_incomplete)
             }
             ParsedImport(manifest, dir)
         } catch (e: ImportException) {
@@ -107,11 +109,11 @@ class Importer(private val db: IndexedDatabase, private val images: ImageStore, 
             throw e
         } catch (e: IOException) {
             dir.deleteRecursively()
-            throw ImportException(if (e is ZipException) "This file is damaged or isn't an Indexed file" else "Couldn't read the file")
+            throw ImportException(if (e is ZipException) R.string.import_damaged else R.string.import_unreadable)
         } catch (e: Exception) {
             // e.g. IllegalArgumentException("MALFORMED") for entry names that aren't UTF-8.
             dir.deleteRecursively()
-            throw ImportException("This file is damaged or isn't an Indexed file")
+            throw ImportException(R.string.import_damaged)
         }
     }
 
@@ -177,7 +179,7 @@ class Importer(private val db: IndexedDatabase, private val images: ImageStore, 
                         s.chapters.forEach { insertChapter(id, it) }
                     }
                     is ImportTarget.IntoSubject -> {
-                        if (dao.subject(target.id) == null) throw ImportException("That subject no longer exists")
+                        if (dao.subject(target.id) == null) throw ImportException(R.string.import_subject_gone)
                         m.subjects.forEach { s -> s.chapters.forEach { insertChapter(target.id, it) } }
                     }
                     is ImportTarget.IntoNewSubject -> {
@@ -191,13 +193,13 @@ class Importer(private val db: IndexedDatabase, private val images: ImageStore, 
         } catch (e: Exception) {
             copied.forEach { it.delete() }
             if (e is ImportException) throw e
-            throw ImportException("Import failed, nothing was changed")
+            throw ImportException(R.string.import_failed)
         } finally {
             parsed.extractedDir.deleteRecursively()
         }
     }
 
-    private fun notIndexed() = ImportException("This isn't an Indexed file")
+    private fun notIndexed() = ImportException(R.string.import_not_indexed)
 
     private fun copyLimited(input: InputStream, out: java.io.OutputStream, limit: Long) {
         val buf = ByteArray(64 * 1024)
@@ -206,7 +208,7 @@ class Importer(private val db: IndexedDatabase, private val images: ImageStore, 
             val n = input.read(buf)
             if (n < 0) break
             total += n
-            if (total > limit) throw ImportException("This file is too large")
+            if (total > limit) throw ImportException(R.string.import_too_large)
             out.write(buf, 0, n)
         }
     }

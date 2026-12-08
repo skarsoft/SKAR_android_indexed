@@ -1,6 +1,8 @@
 package com.skar.indexed.card
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.text.font.FontFamily
+import com.skar.indexed.R
 import com.mohamedrejeb.ksoup.entities.KsoupEntities
 
 private val blockTags = Regex("(?i)<\\s*(br\\s*/?|/p|/li|/h[1-6]|/div|/ul|/ol)\\s*>")
@@ -32,10 +34,10 @@ fun CardFont.toFontFamily(): FontFamily = when (this) {
     CardFont.CURSIVE -> FontFamily.Cursive
 }
 
-val CardFont.label: String
-    get() = when (this) {
-        CardFont.DEFAULT -> "Default"
-        CardFont.SERIF -> "Serif"
-        CardFont.MONOSPACE -> "Monospace"
-        CardFont.CURSIVE -> "Cursive"
+val CardFont.labelRes: Int
+    @StringRes get() = when (this) {
+        CardFont.DEFAULT -> R.string.font_default
+        CardFont.SERIF -> R.string.font_serif
+        CardFont.MONOSPACE -> R.string.font_monospace
+        CardFont.CURSIVE -> R.string.font_cursive
     }

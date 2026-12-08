@@ -27,6 +27,12 @@ android {
         versionName = "1.0"
     }
 
+    androidResources {
+        // Lists English and Lithuanian for the per-app language setting (Android 13+);
+        // the default language is set in res/resources.properties.
+        generateLocaleConfig = true
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

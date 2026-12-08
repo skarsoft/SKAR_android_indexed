@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="cancel">Atšaukti</string>
+    <string name="ok">Gerai</string>
+    <string name="back">Atgal</string>
+    <string name="more">Daugiau</string>
+    <string name="add">Pridėti</string>
+    <string name="rename">Pervadinti</string>
+    <string name="delete">Ištrinti</string>
+    <string name="share">Bendrinti</string>
+    <string name="save_to_file">Išsaugoti į failą</string>
+    <string name="color">Spalva</string>
+    <string name="clear">Išvalyti</string>
+    <string name="none">Jokios</string>
+    <string name="untitled">Be pavadinimo</string>
+    <string name="drag_to_reorder">Vilkite, kad pakeistumėte tvarką</string>
+    <string name="still_learning">Dar mokausi</string>
+    <string name="clear_mark">Nuimti žymę</string>
+    <string name="mark_still_learning">Pažymėti „Dar mokausi“</string>
+    <string name="clear_all_marks">Nuimti visas žymes</string>
+    <string name="clear_all_marks_title">Nuimti visas žymes?</string>
+    <string name="clear_all_marks_text">Nė viena „%s“ kortelė nebebus pažymėta „Dar mokausi“.</string>
+    <string name="move_to_chapter">Perkelti į skyrių</string>
+    <string name="duplicate">Sukurti kopiją</string>
+    <string name="delete_named">Ištrinti „%s“?</string>
+    <string name="will_be_deleted">Bus ištrinta: %s.</string>
+    <string name="will_be_deleted_two">Bus ištrinta: %1$s ir %2$s.</string>
+    <string name="delete_card_title">Ištrinti kortelę?</string>
+    <string name="delete_card_text">Kortelė „%s“ bus ištrinta.</string>
+    <string name="no_chapters_to_pick">Skyrių dar nėra.</string>
+    <string name="current_chapter">%s  (dabartinis)</string>
+    <plurals name="cards">
+        <item quantity="one">%d kortelė</item>
+        <item quantity="few">%d kortelės</item>
+        <item quantity="many">%d kortelės</item>
+        <item quantity="other">%d kortelių</item>
+    </plurals>
+    <plurals name="chapters">
+        <item quantity="one">%d skyrius</item>
+        <item quantity="few">%d skyriai</item>
+        <item quantity="many">%d skyriaus</item>
+        <item quantity="other">%d skyrių</item>
+    </plurals>
+    <plurals name="subjects">
+        <item quantity="one">%d dalykas</item>
+        <item quantity="few">%d dalykai</item>
+        <item quantity="many">%d dalyko</item>
+        <item quantity="other">%d dalykų</item>
+    </plurals>
+
+    <!-- Home -->
+    <string name="search">Ieškoti</string>
+    <string name="back_up_everything">Sukurti atsarginę kopiją</string>
+    <string name="import_file">Importuoti</string>
+    <string name="settings">Nustatymai</string>
+    <string name="add_subject">Pridėti dalyką</string>
+    <string name="home_empty">Dalykų dar nėra.\nBakstelėkite +, kad pridėtumėte pirmąjį dalyką, pavyzdžiui, „Biologija“.</string>
+    <string name="new_subject">Naujas dalykas</string>
+
+    <!-- Subject -->
+    <string name="add_chapter">Pridėti skyrių</string>
+    <string name="test_subject">Testuoti dalyką</string>
+    <plurals name="test_chapters">
+        <item quantity="one">Testuoti %d skyrių</item>
+        <item quantity="few">Testuoti %d skyrius</item>
+        <item quantity="many">Testuoti %d skyriaus</item>
+        <item quantity="other">Testuoti %d skyrių</item>
+    </plurals>
+    <string name="subject_empty">Skyrių dar nėra.\nBakstelėkite +, kad pridėtumėte, pavyzdžiui, „1 skyrius“.</string>
+    <string name="new_chapter">Naujas skyrius</string>
+    <string name="rename_subject">Pervadinti dalyką</string>
+    <string name="rename_chapter">Pervadinti skyrių</string>
+    <string name="subject_color">Dalyko spalva</string>
+    <string name="test_named">Testas: %s</string>
+    <plurals name="test_some_chapters">
+        <item quantity="one">Testas: %1$d iš %2$d skyriaus</item>
+        <item quantity="few">Testas: %1$d iš %2$d skyrių</item>
+        <item quantity="many">Testas: %1$d iš %2$d skyriaus</item>
+        <item quantity="other">Testas: %1$d iš %2$d skyrių</item>
+    </plurals>
+
+    <!-- Chapter -->
+    <string name="add_card">Pridėti kortelę</string>
+    <string name="test">Testuoti</string>
+    <string name="chapter_empty">Kortelių dar nėra.\nBakstelėkite +, kad parašytumėte pirmąją kortelę.</string>
+
+    <!-- Search -->
+    <string name="search_cards">Ieškoti kortelių</string>
+    <string name="no_cards_found">Kortelių nerasta.</string>
+
+    <!-- Settings -->
+    <string name="theme">Tema</string>
+    <string name="theme_system">Kaip sistemoje</string>
+    <string name="theme_light">Šviesi</string>
+    <string name="theme_dark">Tamsi</string>
+    <string name="wallpaper_colors">Ekrano fono spalvos</string>
+    <string name="wallpaper_colors_hint">Naudoti spalvas iš ekrano fono paveikslėlio</string>
+
+    <!-- Test -->
+    <string name="end_test">Baigti testą</string>
+    <string name="end_test_title">Baigti testą?</string>
+    <string name="end_test_text">Kortelės, kurias pažymėjote „Dar mokausi“, liks pažymėtos.</string>
+    <string name="show">Rodyti</string>
+    <string name="hide">Slėpti</string>
+    <string name="next">Toliau</string>
+    <string name="no_cards_to_test">Nėra kortelių, kurias būtų galima testuoti.</string>
+    <string name="test_result">%1$s · pažymėta „Dar mokausi“: %2$d</string>
+    <string name="retest_still_learning">Testuoti „Dar mokausi“ korteles</string>
+    <string name="done">Baigti</string>
+    <string name="all_cards">Visos kortelės (%s)</string>
+    <string name="only_still_learning">Tik „Dar mokausi“ (%s)</string>
+    <string name="no_cards_marked">Nėra pažymėtų kortelių</string>
+    <string name="shuffle">Maišyti</string>
+    <string name="start">Pradėti</string>
+
+    <!-- Editor -->
+    <string name="title">Pavadinimas</string>
+    <string name="undo">Anuliuoti</string>
+    <string name="redo">Grąžinti</string>
+    <string name="card_color">Kortelės spalva</string>
+    <string name="tool_select">Pasirinkti</string>
+    <string name="tool_text">Tekstas</string>
+    <string name="tool_pen">Rašiklis</string>
+    <string name="tool_eraser">Trintukas</string>
+    <string name="tool_shape">Figūra</string>
+    <string name="tool_picture">Vaizdas</string>
+    <string name="gallery">Galerija</string>
+    <string name="camera">Kamera</string>
+    <string name="picture_failed">Nepavyko pridėti paveikslėlio</string>
+    <string name="moved_to">Perkelta į „%s“</string>
+    <string name="edit_text">Redaguoti tekstą</string>
+    <string name="box_color">Laukelio spalva</string>
+    <string name="thickness">Storis</string>
+    <string name="fill">Užpildas</string>
+    <string name="bring_to_front">Perkelti į priekį</string>
+    <string name="send_to_back">Perkelti į galą</string>
+    <string name="highlighter">Žymeklis</string>
+    <string name="highlighter_color">Žymeklio spalva</string>
+    <string name="pen_color">Rašiklio spalva</string>
+    <string name="line_color">Linijos spalva</string>
+    <string name="shape_line">Linija</string>
+    <string name="shape_arrow">Rodyklė</string>
+    <string name="shape_rectangle">Stačiakampis</string>
+    <string name="shape_ellipse">Elipsė</string>
+    <string name="font_default">Įprastas</string>
+    <string name="font_serif">Su užraitais</string>
+    <string name="font_monospace">Lygiaplotis</string>
+    <string name="font_cursive">Rašytinis</string>
+    <string name="text_size">Teksto dydis</string>
+    <string name="bold">Paryškintas</string>
+    <string name="italic">Kursyvas</string>
+    <string name="underline">Pabrauktas</string>
+    <string name="strikethrough">Perbrauktas</string>
+    <string name="text_color">Teksto spalva</string>
+    <string name="highlight">Teksto fonas</string>
+    <string name="bullet_list">Sąrašas su ženkleliais</string>
+    <string name="numbered_list">Numeruotas sąrašas</string>
+    <string name="align_left">Lygiuoti kairėje</string>
+    <string name="align_center">Centruoti</string>
+    <string name="align_right">Lygiuoti dešinėje</string>
+    <string name="more_colors">Daugiau spalvų…</string>
+    <string name="opacity">Nepermatomumas</string>
+
+    <!-- Backup, share and import -->
+    <string name="preparing">Ruošiama…</string>
+    <string name="saving">Išsaugoma…</string>
+    <string name="reading">Skaitoma…</string>
+    <string name="importing">Importuojama…</string>
+    <string name="prepare_failed">Nepavyko paruošti failo</string>
+    <string name="prepare_no_memory">Nepakanka atminties failui paruošti</string>
+    <string name="save_try_again">Nepavyko išsaugoti failo. Bandykite dar kartą.</string>
+    <string name="saved">Išsaugota</string>
+    <string name="save_failed">Nepavyko išsaugoti failo</string>
+    <string name="imported">Importuota: %s</string>
+    <string name="add_chapter_to">Pridėti skyrių į</string>
+    <string name="new_subject_named">Naujas dalykas: %s</string>
+    <string name="imported_subject_name">Importuota</string>
+    <string name="import_newer">Šis failas sukurtas naujesne Indexed versija</string>
+    <string name="import_incomplete">Failas neišsamus</string>
+    <string name="import_damaged">Failas sugadintas arba tai ne Indexed failas</string>
+    <string name="import_unreadable">Nepavyko perskaityti failo</string>
+    <string name="import_subject_gone">Tokio dalyko nebėra</string>
+    <string name="import_failed">Importuoti nepavyko, niekas nepakeista</string>
+    <string name="import_not_indexed">Tai ne Indexed failas</string>
+    <string name="import_too_large">Failas per didelis</string>
+</resources>

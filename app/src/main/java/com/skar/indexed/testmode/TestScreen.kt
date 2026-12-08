@@ -1,5 +1,7 @@
 package com.skar.indexed.testmode
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +45,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.skar.indexed.ui.cardview.ReadOnlyCard
 import com.skar.indexed.ui.common.ConfirmDialog
 import com.skar.indexed.ui.common.cardsLabel
+import com.skar.indexed.ui.common.chaptersLabel
 import com.skar.indexed.ui.common.indexedApp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,9 +75,9 @@ fun TestScreen(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = { if (inProgress) confirmLeave = true else back() }) { Icon(Icons.Default.Close, "End test") }
+                    IconButton(onClick = { if (inProgress) confirmLeave = true else back() }) { Icon(Icons.Default.Close, stringResource(R.string.end_test)) }
                 },
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(if (title.chapters > 0) "${title.name} (${chaptersLabel(title.chapters)})" else title.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = {
                     if (s != null && !s.finished) {
                         Text(s.counterText, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 16.dp))
@@ -91,12 +94,12 @@ fun TestScreen(
                     ) {
                         OutlinedButton(onClick = vm::markStillLearning, modifier = Modifier.weight(1.3f).height(56.dp)) {
                             Icon(Icons.Default.Flag, null, Modifier.padding(end = 4.dp))
-                            Text("Still learning", maxLines = 1)
+                            Text(stringResource(R.string.still_learning), maxLines = 1)
                         }
                         FilledTonalButton(onClick = vm::toggleReveal, modifier = Modifier.weight(1f).height(56.dp)) {
-                            Text(if (s.revealed) "Hide" else "Show")
+                            Text(if (s.revealed) stringResource(R.string.hide) else stringResource(R.string.show))
                         }
-                        Button(onClick = vm::next, modifier = Modifier.weight(1f).height(56.dp)) { Text("Next") }
+                        Button(onClick = vm::next, modifier = Modifier.weight(1f).height(56.dp)) { Text(stringResource(R.string.next)) }
                     }
                 }
             }
@@ -106,13 +109,13 @@ fun TestScreen(
             when {
                 s == null -> Unit
                 s.total == 0 -> EndView(
-                    text = "There are no cards to test.",
+                    text = stringResource(R.string.no_cards_to_test),
                     canRetest = false,
                     retest = retestStillLearning,
                     done = back,
                 )
                 s.finished -> EndView(
-                    text = "${cardsLabel(s.total)} · ${s.markedIds.size} marked still learning",
+                    text = stringResource(R.string.test_result, cardsLabel(s.total), s.markedIds.size),
                     canRetest = anyMarked,
                     retest = retestStillLearning,
                     done = back,
@@ -125,7 +128,7 @@ fun TestScreen(
                     val t = s.current?.title.orEmpty()
                     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                         if (t.isBlank()) {
-                            Text("Untitled", style = MaterialTheme.typography.headlineMedium, fontStyle = FontStyle.Italic,
+                            Text(stringResource(R.string.untitled), style = MaterialTheme.typography.headlineMedium, fontStyle = FontStyle.Italic,
                                 color = MaterialTheme.colorScheme.outline)
                         } else {
                             Text(t, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
@@ -139,9 +142,9 @@ fun TestScreen(
 
     if (confirmLeave) {
         ConfirmDialog(
-            title = "End test?",
-            text = "Cards you marked as still learning stay marked.",
-            confirmLabel = "End test",
+            title = stringResource(R.string.end_test_title),
+            text = stringResource(R.string.end_test_text),
+            confirmLabel = stringResource(R.string.end_test),
             onConfirm = { confirmLeave = false; back() },
             onDismiss = { confirmLeave = false },
         )
@@ -158,11 +161,11 @@ private fun EndView(text: String, canRetest: Boolean, retest: () -> Unit, done: 
         Text(text, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
         if (canRetest) {
-            Button(onClick = retest, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Test still-learning cards now") }
+            Button(onClick = retest, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.retest_still_learning)) }
             Spacer(Modifier.height(12.dp))
         }
         OutlinedButton(onClick = done, modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.outlinedButtonColors()) {
-            Text("Done")
+            Text(stringResource(R.string.done))
         }
     }
 }

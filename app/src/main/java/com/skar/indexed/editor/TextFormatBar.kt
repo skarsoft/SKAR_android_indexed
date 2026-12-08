@@ -1,5 +1,7 @@
 package com.skar.indexed.editor
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -57,7 +59,7 @@ import com.mohamedrejeb.richeditor.model.HeadingStyle
 import com.mohamedrejeb.richeditor.model.RichTextState
 import com.skar.indexed.card.CardFont
 import com.skar.indexed.card.TextBox
-import com.skar.indexed.card.label
+import com.skar.indexed.card.labelRes
 import com.skar.indexed.card.toFontFamily
 import com.skar.indexed.ui.common.ColorPickerDialog
 import com.skar.indexed.ui.common.ColorSwatch
@@ -86,16 +88,16 @@ fun TextFormatBar(
         ) {
             // Font family (whole box)
             Box {
-                TextButton(onClick = { menu = "font" }) { Text(box.font.label, fontFamily = box.font.toFontFamily()) }
+                TextButton(onClick = { menu = "font" }) { Text(stringResource(box.font.labelRes), fontFamily = box.font.toFontFamily()) }
                 DropdownMenu(expanded = menu == "font", onDismissRequest = { menu = null }) {
                     CardFont.entries.forEach { f ->
-                        DropdownMenuItem(text = { Text(f.label, fontFamily = f.toFontFamily()) }, onClick = { menu = null; onFont(f) })
+                        DropdownMenuItem(text = { Text(stringResource(f.labelRes), fontFamily = f.toFontFamily()) }, onClick = { menu = null; onFont(f) })
                     }
                 }
             }
             // Size
             Box {
-                IconButton(onClick = { menu = "size" }) { Icon(Icons.Default.FormatSize, "Text size") }
+                IconButton(onClick = { menu = "size" }) { Icon(Icons.Default.FormatSize, stringResource(R.string.text_size)) }
                 DropdownMenu(expanded = menu == "size", onDismissRequest = { menu = null }) {
                     SIZES.forEach { n ->
                         val current = span.fontSize.isSpecified && span.fontSize.value.toInt() == n
@@ -107,23 +109,23 @@ fun TextFormatBar(
                 }
             }
             Divider()
-            Toggle(Icons.Default.FormatBold, "Bold", span.fontWeight == FontWeight.Bold) {
+            Toggle(Icons.Default.FormatBold, stringResource(R.string.bold), span.fontWeight == FontWeight.Bold) {
                 rich.toggleSpanStyle(SpanStyle(fontWeight = FontWeight.Bold))
             }
-            Toggle(Icons.Default.FormatItalic, "Italic", span.fontStyle == FontStyle.Italic) {
+            Toggle(Icons.Default.FormatItalic, stringResource(R.string.italic), span.fontStyle == FontStyle.Italic) {
                 rich.toggleSpanStyle(SpanStyle(fontStyle = FontStyle.Italic))
             }
-            Toggle(Icons.Default.FormatUnderlined, "Underline", span.textDecoration?.contains(TextDecoration.Underline) == true) {
+            Toggle(Icons.Default.FormatUnderlined, stringResource(R.string.underline), span.textDecoration?.contains(TextDecoration.Underline) == true) {
                 rich.toggleSpanStyle(SpanStyle(textDecoration = TextDecoration.Underline))
             }
-            Toggle(Icons.Default.FormatStrikethrough, "Strikethrough", span.textDecoration?.contains(TextDecoration.LineThrough) == true) {
+            Toggle(Icons.Default.FormatStrikethrough, stringResource(R.string.strikethrough), span.textDecoration?.contains(TextDecoration.LineThrough) == true) {
                 rich.toggleSpanStyle(SpanStyle(textDecoration = TextDecoration.LineThrough))
             }
             Divider()
             // Text color and highlight
             ColorMenu(
                 icon = Icons.Default.FormatColorText,
-                label = "Text color",
+                label = stringResource(R.string.text_color),
                 current = if (span.color.isSpecified) span.color.toArgb() else 0xFF000000.toInt(),
                 recent = recent,
                 withNone = false,
@@ -134,7 +136,7 @@ fun TextFormatBar(
             )
             ColorMenu(
                 icon = Icons.Default.BorderColor,
-                label = "Highlight",
+                label = stringResource(R.string.highlight),
                 current = if (span.background.isSpecified) span.background.toArgb() else 0,
                 recent = recent,
                 withNone = true,
@@ -156,23 +158,23 @@ fun TextFormatBar(
                 ) { Text(label, fontWeight = FontWeight.Bold) }
             }
             Divider()
-            Toggle(Icons.AutoMirrored.Default.FormatListBulleted, "Bullet list", rich.isUnorderedList) { rich.toggleUnorderedList() }
-            Toggle(Icons.Default.FormatListNumbered, "Numbered list", rich.isOrderedList) { rich.toggleOrderedList() }
+            Toggle(Icons.AutoMirrored.Default.FormatListBulleted, stringResource(R.string.bullet_list), rich.isUnorderedList) { rich.toggleUnorderedList() }
+            Toggle(Icons.Default.FormatListNumbered, stringResource(R.string.numbered_list), rich.isOrderedList) { rich.toggleOrderedList() }
             Divider()
-            Toggle(Icons.AutoMirrored.Default.FormatAlignLeft, "Align left", align == TextAlign.Left || align == TextAlign.Start || align == TextAlign.Unspecified) {
+            Toggle(Icons.AutoMirrored.Default.FormatAlignLeft, stringResource(R.string.align_left), align == TextAlign.Left || align == TextAlign.Start || align == TextAlign.Unspecified) {
                 rich.addParagraphStyle(ParagraphStyle(textAlign = TextAlign.Left))
             }
-            Toggle(Icons.Default.FormatAlignCenter, "Center", align == TextAlign.Center) {
+            Toggle(Icons.Default.FormatAlignCenter, stringResource(R.string.align_center), align == TextAlign.Center) {
                 rich.addParagraphStyle(ParagraphStyle(textAlign = TextAlign.Center))
             }
-            Toggle(Icons.AutoMirrored.Default.FormatAlignRight, "Align right", align == TextAlign.Right || align == TextAlign.End) {
+            Toggle(Icons.AutoMirrored.Default.FormatAlignRight, stringResource(R.string.align_right), align == TextAlign.Right || align == TextAlign.End) {
                 rich.addParagraphStyle(ParagraphStyle(textAlign = TextAlign.Right))
             }
             Divider()
             // Box background
             ColorMenu(
                 icon = Icons.Default.FormatColorFill,
-                label = "Box color",
+                label = stringResource(R.string.box_color),
                 current = box.boxColor,
                 recent = recent,
                 withNone = true,
@@ -198,7 +200,7 @@ private fun Toggle(icon: ImageVector, label: String, on: Boolean, onClick: () ->
     ) { Icon(icon, label, tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) }
 }
 
-/** Icon that opens recent colors, "None" (optional) and "More colors…". */
+/** Icon that opens recent colors, stringResource(R.string.none) (optional) and stringResource(R.string.more_colors). */
 @Composable
 private fun ColorMenu(
     icon: ImageVector,
@@ -227,8 +229,8 @@ private fun ColorMenu(
                     }
                 }
             }
-            if (withNone) DropdownMenuItem(text = { Text("None") }, onClick = { setOpen(false); onPick(0) })
-            DropdownMenuItem(text = { Text("More colors…") }, onClick = { setOpen(false); picker = true })
+            if (withNone) DropdownMenuItem(text = { Text(stringResource(R.string.none)) }, onClick = { setOpen(false); onPick(0) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.more_colors)) }, onClick = { setOpen(false); picker = true })
         }
     }
     if (picker) {

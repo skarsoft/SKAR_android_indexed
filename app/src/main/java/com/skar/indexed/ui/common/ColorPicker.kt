@@ -1,5 +1,7 @@
 package com.skar.indexed.ui.common
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,7 +70,7 @@ fun ColorSwatch(argb: Int, modifier: Modifier = Modifier) {
 
 /**
  * Pick any color: quick swatches, a saturation/brightness square with a hue bar, or a hex code.
- * With [withOpacity], also an opacity slider and a "None" button (fully transparent).
+ * With [withOpacity], also an opacity slider and a stringResource(R.string.none) button (fully transparent).
  */
 @Composable
 fun ColorPickerDialog(
@@ -167,7 +169,7 @@ fun ColorPickerDialog(
 
                 if (withOpacity) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Opacity", fontSize = 13.sp)
+                        Text(stringResource(R.string.opacity), fontSize = 13.sp)
                         Slider(value = alpha, onValueChange = { alpha = it }, valueRange = 0.05f..1f, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
                         Text("${(alpha * 100).toInt()}%", fontSize = 13.sp, modifier = Modifier.width(40.dp))
                     }
@@ -196,11 +198,11 @@ fun ColorPickerDialog(
                 }
             }
         },
-        confirmButton = { Button(onClick = { onPick(argb()) }) { Text("OK") } },
+        confirmButton = { Button(onClick = { onPick(argb()) }) { Text(stringResource(R.string.ok)) } },
         dismissButton = {
             Row {
-                if (withOpacity) TextButton(onClick = { onPick(0) }) { Text("None") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                if (withOpacity) TextButton(onClick = { onPick(0) }) { Text(stringResource(R.string.none)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         },
     )

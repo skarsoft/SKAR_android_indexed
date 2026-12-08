@@ -28,6 +28,8 @@ if you can't.
 - **Backup and sharing:** save everything to one zip file, share a subject or chapter with a
   classmate, and import files. Importing always adds cards and never replaces anything.
 - Light, dark or system theme, and optional wallpaper colors (Android 12+).
+- English and Lithuanian. The app follows the phone's language; on Android 13+ you can also
+  pick the language for this app alone in the system settings (Apps → Indexed → Language).
 - No internet access; everything stays on the phone.
 
 Built with Jetpack Compose (Material 3), Room, DataStore and Compose Rich Editor. Requires

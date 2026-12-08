@@ -1,5 +1,7 @@
 package com.skar.indexed.ui.settings
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,15 +42,15 @@ fun SettingsScreen(back: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
-                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Default.ArrowBack, "Back") } },
+                title = { Text(stringResource(R.string.settings)) },
+                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(R.string.back)) } },
             )
         },
     ) { padding ->
         Column(Modifier.padding(padding).padding(horizontal = 16.dp)) {
-            Text("Theme", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+            Text(stringResource(R.string.theme), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
-            listOf(ThemeMode.SYSTEM to "System default", ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark").forEach { (mode, label) ->
+            listOf(ThemeMode.SYSTEM to stringResource(R.string.theme_system), ThemeMode.LIGHT to stringResource(R.string.theme_light), ThemeMode.DARK to stringResource(R.string.theme_dark)).forEach { (mode, label) ->
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -63,8 +65,8 @@ fun SettingsScreen(back: () -> Unit) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Wallpaper colors")
-                        Text("Use colors from your wallpaper", style = MaterialTheme.typography.bodySmall,
+                        Text(stringResource(R.string.wallpaper_colors))
+                        Text(stringResource(R.string.wallpaper_colors_hint), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = dynamic, onCheckedChange = { on -> scope.launch { settings.setDynamicColor(on) } })

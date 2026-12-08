@@ -32,8 +32,9 @@ class TestViewModel(
     private val _anyMarked = MutableStateFlow(false)
     val anyMarked: StateFlow<Boolean> = _anyMarked
 
-    private val _title = MutableStateFlow("")
-    val title: StateFlow<String> = _title
+    /** Subject or chapter name; [TestTitle.chapters] > 0 when only some of a subject's chapters are tested. */
+    private val _title = MutableStateFlow(TestTitle())
+    val title: StateFlow<TestTitle> = _title
 
     init {
         viewModelScope.launch {
@@ -42,12 +43,12 @@ class TestViewModel(
         }
     }
 
-    private suspend fun scopeTitle(): String {
-        if (chapterIds.size == 1) return repo.chapterById(chapterIds[0])?.name.orEmpty()
-        val subjectId = repo.chapterById(chapterIds.firstOrNull() ?: return "")?.subjectId ?: return ""
+    private suspend fun scopeTitle(): TestTitle {
+        if (chapterIds.size == 1) return TestTitle(repo.chapterById(chapterIds[0])?.name.orEmpty())
+        val subjectId = repo.chapterById(chapterIds.firstOrNull() ?: return TestTitle())?.subjectId ?: return TestTitle()
         val subject = repo.subjectById(subjectId)?.name.orEmpty()
         val all = repo.chapterIdsOf(subjectId)
-        return if (all.size == chapterIds.size) subject else "$subject (${chapterIds.size} chapters)"
+        return TestTitle(subject, if (all.size == chapterIds.size) 0 else chapterIds.size)
     }
 
     fun toggleReveal() {
@@ -95,3 +96,5 @@ class TestViewModel(
         }
     }
 }
+
+data class TestTitle(val name: String = "", val chapters: Int = 0)

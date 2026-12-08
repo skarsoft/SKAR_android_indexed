@@ -1,4 +1,180 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Indexed</string>
+    <string name="app_name" translatable="false">Indexed</string>
+
+    <!-- Common -->
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="back">Back</string>
+    <string name="more">More</string>
+    <string name="add">Add</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+    <string name="share">Share</string>
+    <string name="save_to_file">Save to file</string>
+    <string name="color">Color</string>
+    <string name="clear">Clear</string>
+    <string name="none">None</string>
+    <string name="untitled">Untitled</string>
+    <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="still_learning">Still learning</string>
+    <string name="clear_mark">Clear mark</string>
+    <string name="mark_still_learning">Mark as still learning</string>
+    <string name="clear_all_marks">Clear all marks</string>
+    <string name="clear_all_marks_title">Clear all marks?</string>
+    <string name="clear_all_marks_text">Every card in %s will no longer be marked as still learning.</string>
+    <string name="move_to_chapter">Move to chapter</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="delete_named">Delete %s?</string>
+    <string name="will_be_deleted">%s will be deleted.</string>
+    <string name="will_be_deleted_two">%1$s and %2$s will be deleted.</string>
+    <string name="delete_card_title">Delete card?</string>
+    <string name="delete_card_text">\"%s\" will be deleted.</string>
+    <string name="no_chapters_to_pick">There are no chapters yet.</string>
+    <string name="current_chapter">%s  (current)</string>
+    <plurals name="cards">
+        <item quantity="one">%d card</item>
+        <item quantity="other">%d cards</item>
+    </plurals>
+    <plurals name="chapters">
+        <item quantity="one">%d chapter</item>
+        <item quantity="other">%d chapters</item>
+    </plurals>
+    <plurals name="subjects">
+        <item quantity="one">%d subject</item>
+        <item quantity="other">%d subjects</item>
+    </plurals>
+
+    <!-- Home -->
+    <string name="search">Search</string>
+    <string name="back_up_everything">Back up everything</string>
+    <string name="import_file">Import</string>
+    <string name="settings">Settings</string>
+    <string name="add_subject">Add subject</string>
+    <string name="home_empty">No subjects yet.\nTap + to add your first subject, for example Biology.</string>
+    <string name="new_subject">New subject</string>
+
+    <!-- Subject -->
+    <string name="add_chapter">Add chapter</string>
+    <string name="test_subject">Test subject</string>
+    <plurals name="test_chapters">
+        <item quantity="one">Test %d chapter</item>
+        <item quantity="other">Test %d chapters</item>
+    </plurals>
+    <string name="subject_empty">No chapters yet.\nTap + to add one, for example \"Chapter 1\".</string>
+    <string name="new_chapter">New chapter</string>
+    <string name="rename_subject">Rename subject</string>
+    <string name="rename_chapter">Rename chapter</string>
+    <string name="subject_color">Subject color</string>
+    <string name="test_named">Test %s</string>
+    <!-- Quantity follows the total number of chapters (%2$d). -->
+    <plurals name="test_some_chapters">
+        <item quantity="one">Test %1$d of %2$d chapter</item>
+        <item quantity="other">Test %1$d of %2$d chapters</item>
+    </plurals>
+
+    <!-- Chapter -->
+    <string name="add_card">Add card</string>
+    <string name="test">Test</string>
+    <string name="chapter_empty">No cards yet.\nTap + to write your first card.</string>
+
+    <!-- Search -->
+    <string name="search_cards">Search cards</string>
+    <string name="no_cards_found">No cards found.</string>
+
+    <!-- Settings -->
+    <string name="theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="wallpaper_colors">Wallpaper colors</string>
+    <string name="wallpaper_colors_hint">Use colors from your wallpaper</string>
+
+    <!-- Test -->
+    <string name="end_test">End test</string>
+    <string name="end_test_title">End test?</string>
+    <string name="end_test_text">Cards you marked as still learning stay marked.</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+    <string name="next">Next</string>
+    <string name="no_cards_to_test">There are no cards to test.</string>
+    <string name="test_result">%1$s · %2$d marked still learning</string>
+    <string name="retest_still_learning">Test still-learning cards now</string>
+    <string name="done">Done</string>
+    <string name="all_cards">All cards (%s)</string>
+    <string name="only_still_learning">Only still learning (%s)</string>
+    <string name="no_cards_marked">No cards are marked</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="start">Start</string>
+
+    <!-- Editor -->
+    <string name="title">Title</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="card_color">Card color</string>
+    <string name="tool_select">Select</string>
+    <string name="tool_text">Text</string>
+    <string name="tool_pen">Pen</string>
+    <string name="tool_eraser">Eraser</string>
+    <string name="tool_shape">Shape</string>
+    <string name="tool_picture">Picture</string>
+    <string name="gallery">Gallery</string>
+    <string name="camera">Camera</string>
+    <string name="picture_failed">Couldn\'t add the picture</string>
+    <string name="moved_to">Moved to %s</string>
+    <string name="edit_text">Edit text</string>
+    <string name="box_color">Box color</string>
+    <string name="thickness">Thickness</string>
+    <string name="fill">Fill</string>
+    <string name="bring_to_front">Bring to front</string>
+    <string name="send_to_back">Send to back</string>
+    <string name="highlighter">Highlighter</string>
+    <string name="highlighter_color">Highlighter color</string>
+    <string name="pen_color">Pen color</string>
+    <string name="line_color">Line color</string>
+    <string name="shape_line">Line</string>
+    <string name="shape_arrow">Arrow</string>
+    <string name="shape_rectangle">Rectangle</string>
+    <string name="shape_ellipse">Ellipse</string>
+    <string name="font_default">Default</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_monospace">Monospace</string>
+    <string name="font_cursive">Cursive</string>
+    <string name="text_size">Text size</string>
+    <string name="bold">Bold</string>
+    <string name="italic">Italic</string>
+    <string name="underline">Underline</string>
+    <string name="strikethrough">Strikethrough</string>
+    <string name="text_color">Text color</string>
+    <string name="highlight">Highlight</string>
+    <string name="bullet_list">Bullet list</string>
+    <string name="numbered_list">Numbered list</string>
+    <string name="align_left">Align left</string>
+    <string name="align_center">Center</string>
+    <string name="align_right">Align right</string>
+    <string name="more_colors">More colors…</string>
+    <string name="opacity">Opacity</string>
+
+    <!-- Backup, share and import -->
+    <string name="preparing">Preparing…</string>
+    <string name="saving">Saving…</string>
+    <string name="reading">Reading…</string>
+    <string name="importing">Importing…</string>
+    <string name="prepare_failed">Couldn\'t prepare the file</string>
+    <string name="prepare_no_memory">Not enough memory to prepare the file</string>
+    <string name="save_try_again">Couldn\'t save the file. Please try again.</string>
+    <string name="saved">Saved</string>
+    <string name="save_failed">Couldn\'t save the file</string>
+    <string name="imported">Imported %s</string>
+    <string name="add_chapter_to">Add chapter to</string>
+    <string name="new_subject_named">New subject: %s</string>
+    <string name="imported_subject_name">Imported</string>
+    <string name="import_newer">This file was made by a newer version of Indexed</string>
+    <string name="import_incomplete">The file is incomplete</string>
+    <string name="import_damaged">This file is damaged or isn\'t an Indexed file</string>
+    <string name="import_unreadable">Couldn\'t read the file</string>
+    <string name="import_subject_gone">That subject no longer exists</string>
+    <string name="import_failed">Import failed, nothing was changed</string>
+    <string name="import_not_indexed">This isn\'t an Indexed file</string>
+    <string name="import_too_large">This file is too large</string>
 </resources>

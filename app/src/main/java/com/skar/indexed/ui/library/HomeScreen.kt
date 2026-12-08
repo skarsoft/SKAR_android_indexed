@@ -1,5 +1,7 @@
 package com.skar.indexed.ui.library
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -72,20 +74,20 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("Indexed") },
                 actions = {
-                    IconButton(onClick = openSearch) { Icon(Icons.Default.Search, "Search") }
+                    IconButton(onClick = openSearch) { Icon(Icons.Default.Search, stringResource(R.string.search)) }
                     Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
+                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("Back up everything") }, onClick = { menu = false; transfer.backupAll() })
-                            DropdownMenuItem(text = { Text("Import") }, onClick = { menu = false; transfer.import() })
-                            DropdownMenuItem(text = { Text("Settings") }, onClick = { menu = false; openSettings() })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.back_up_everything)) }, onClick = { menu = false; transfer.backupAll() })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.import_file)) }, onClick = { menu = false; transfer.import() })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.settings)) }, onClick = { menu = false; openSettings() })
                         }
                     }
                 },
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { adding = true }) { Icon(Icons.Default.Add, "Add subject") }
+            FloatingActionButton(onClick = { adding = true }) { Icon(Icons.Default.Add, stringResource(R.string.add_subject)) }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -93,7 +95,7 @@ fun HomeScreen(
         when {
             list == null -> Unit
             list.isEmpty() -> EmptyHint(
-                "No subjects yet.\nTap + to add your first subject, for example Biology.",
+                stringResource(R.string.home_empty),
                 Modifier.padding(padding),
             )
             else -> ReorderableList(
@@ -109,7 +111,7 @@ fun HomeScreen(
     }
 
     if (adding) {
-        NameDialog("New subject", "", "Add", onConfirm = { vm.addSubject(it); adding = false }, onDismiss = { adding = false })
+        NameDialog(stringResource(R.string.new_subject), "", stringResource(R.string.add), onConfirm = { vm.addSubject(it); adding = false }, onDismiss = { adding = false })
     }
 }
 
@@ -126,7 +128,7 @@ private fun SubjectRow(s: SubjectSummary, handle: Modifier, dragging: Boolean, o
                     Text(s.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     CountLine(s.cardCount, s.learningCount)
                 }
-                Icon(Icons.Default.DragHandle, "Drag to reorder", handle.padding(16.dp), tint = MaterialTheme.colorScheme.outline)
+                Icon(Icons.Default.DragHandle, stringResource(R.string.drag_to_reorder), handle.padding(16.dp), tint = MaterialTheme.colorScheme.outline)
             }
             HorizontalDivider()
         }
@@ -140,7 +142,7 @@ fun CountLine(cards: Int, learning: Int) {
         Text(cardsLabel(cards), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (learning > 0) {
             Text("  ·  $learning ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Icon(Icons.Default.Flag, "still learning", Modifier.padding(top = 1.dp).width(16.dp), tint = MaterialTheme.colorScheme.tertiary)
+            Icon(Icons.Default.Flag, stringResource(R.string.still_learning), Modifier.padding(top = 1.dp).width(16.dp), tint = MaterialTheme.colorScheme.tertiary)
         }
     }
 }

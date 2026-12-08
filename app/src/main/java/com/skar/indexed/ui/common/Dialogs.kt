@@ -1,5 +1,7 @@
 package com.skar.indexed.ui.common
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,7 +62,7 @@ fun NameDialog(
             )
         },
         confirmButton = { TextButton(enabled = ok, onClick = { onConfirm(value.text.trim()) }) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
     LaunchedEffect(Unit) { focus.requestFocus() }
 }
@@ -78,7 +80,7 @@ fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -92,10 +94,10 @@ fun ChooseChapterDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Move to chapter") },
+        title = { Text(stringResource(R.string.move_to_chapter)) },
         text = {
             if (targets.isEmpty()) {
-                Text("There are no chapters yet.")
+                Text(stringResource(R.string.no_chapters_to_pick))
             } else {
                 LazyColumn(Modifier.heightIn(max = 420.dp)) {
                     var lastSubject: String? = null
@@ -114,7 +116,7 @@ fun ChooseChapterDialog(
                         item(key = t.chapterId) {
                             val current = t.chapterId == currentChapterId
                             Text(
-                                t.chapterName + if (current) "  (current)" else "",
+                                if (current) stringResource(R.string.current_chapter, t.chapterName) else t.chapterName,
                                 color = if (current) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -127,7 +129,7 @@ fun ChooseChapterDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -156,7 +158,7 @@ fun <T> ChooseDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

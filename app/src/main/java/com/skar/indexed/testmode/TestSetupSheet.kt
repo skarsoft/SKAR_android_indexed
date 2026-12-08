@@ -1,5 +1,7 @@
 package com.skar.indexed.testmode
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,27 +46,27 @@ fun TestSetupSheet(
         Column(Modifier.padding(horizontal = 24.dp).navigationBarsPadding()) {
             Text(title, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
-            OptionRow(selected = !onlyLearning, enabled = true, text = "All cards (${cardsLabel(cardCount)})") {
+            OptionRow(selected = !onlyLearning, enabled = true, text = stringResource(R.string.all_cards, cardsLabel(cardCount))) {
                 onlyLearning = false
             }
             OptionRow(
                 selected = onlyLearning,
                 enabled = learningCount > 0,
-                text = "Only still learning (${cardsLabel(learningCount)})",
-                hint = if (learningCount == 0) "No cards are marked" else null,
+                text = stringResource(R.string.only_still_learning, cardsLabel(learningCount)),
+                hint = if (learningCount == 0) stringResource(R.string.no_cards_marked) else null,
             ) { onlyLearning = true }
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Shuffle", Modifier.weight(1f))
+                Text(stringResource(R.string.shuffle), Modifier.weight(1f))
                 Switch(checked = shuffleOn, onCheckedChange = { shuffleOn = it })
             }
             Button(
                 onClick = { onStart(onlyLearning, shuffleOn) },
                 enabled = cardCount > 0,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-            ) { Text("Start") }
+            ) { Text(stringResource(R.string.start)) }
         }
     }
 }

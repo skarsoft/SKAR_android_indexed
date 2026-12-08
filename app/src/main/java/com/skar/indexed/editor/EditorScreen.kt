@@ -1,5 +1,7 @@
 package com.skar.indexed.editor
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -114,7 +116,7 @@ fun EditorScreen(cardId: Long, back: () -> Unit, openCard: (Long) -> Unit) {
                 val center = zoom.toCard(Offset(zoom.viewport.width / 2f, zoom.viewport.height / 2f))
                 vm.insertImage(name, w, h, center)
             } catch (e: Exception) {
-                snackbar.showSnackbar("Couldn't add the picture")
+                snackbar.showSnackbar(context.getString(R.string.picture_failed))
             } finally {
                 importing = false
             }
@@ -133,12 +135,12 @@ fun EditorScreen(cardId: Long, back: () -> Unit, openCard: (Long) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                navigationIcon = { IconButton(onClick = ::leave) { Icon(Icons.AutoMirrored.Default.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = ::leave) { Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(R.string.back)) } },
                 title = {
                     TextField(
                         value = ui.title,
                         onValueChange = vm::setTitle,
-                        placeholder = { Text("Title") },
+                        placeholder = { Text(stringResource(R.string.title)) },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -151,22 +153,22 @@ fun EditorScreen(cardId: Long, back: () -> Unit, openCard: (Long) -> Unit) {
                     )
                 },
                 actions = {
-                    IconButton(onClick = vm::undo, enabled = ui.canUndo) { Icon(Icons.AutoMirrored.Default.Undo, "Undo") }
-                    IconButton(onClick = vm::redo, enabled = ui.canRedo) { Icon(Icons.AutoMirrored.Default.Redo, "Redo") }
+                    IconButton(onClick = vm::undo, enabled = ui.canUndo) { Icon(Icons.AutoMirrored.Default.Undo, stringResource(R.string.undo)) }
+                    IconButton(onClick = vm::redo, enabled = ui.canRedo) { Icon(Icons.AutoMirrored.Default.Redo, stringResource(R.string.redo)) }
                     Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
+                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             if (stillLearning == true) {
-                                DropdownMenuItem(text = { Text("Clear mark") }, onClick = { menu = false; vm.setStillLearning(false) })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.clear_mark)) }, onClick = { menu = false; vm.setStillLearning(false) })
                             } else {
-                                DropdownMenuItem(text = { Text("Mark as still learning") }, onClick = { menu = false; vm.setStillLearning(true) })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.mark_still_learning)) }, onClick = { menu = false; vm.setStillLearning(true) })
                             }
-                            DropdownMenuItem(text = { Text("Card color") }, onClick = { menu = false; dialog = "background" })
-                            DropdownMenuItem(text = { Text("Move to chapter") }, onClick = {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.card_color)) }, onClick = { menu = false; dialog = "background" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.move_to_chapter)) }, onClick = {
                                 menu = false
                                 scope.launch { targets = c.repository.chapterTargets(); dialog = "move" }
                             })
-                            DropdownMenuItem(text = { Text("Duplicate") }, onClick = {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) }, onClick = {
                                 menu = false
                                 vm.finishEditing()
                                 scope.launch {
@@ -175,7 +177,7 @@ fun EditorScreen(cardId: Long, back: () -> Unit, openCard: (Long) -> Unit) {
                                     openCard(id)
                                 }
                             })
-                            DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; dialog = "delete" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { menu = false; dialog = "delete" })
                         }
                     }
                 },
@@ -222,11 +224,11 @@ fun EditorScreen(cardId: Long, back: () -> Unit, openCard: (Long) -> Unit) {
                     else -> Unit
                 }
                 NavigationBar(windowInsets = androidx.compose.foundation.layout.WindowInsets(0)) {
-                    ToolItem(Icons.Default.NearMe, "Select", ui.tool == Tool.SELECT) { vm.setTool(Tool.SELECT) }
-                    ToolItem(Icons.Default.TextFields, "Text", ui.tool == Tool.TEXT) { vm.setTool(Tool.TEXT) }
-                    ToolItem(Icons.Default.Draw, "Pen", ui.tool == Tool.PEN) { focusManager.clearFocus(); vm.setTool(Tool.PEN) }
-                    ToolItem(Icons.Default.AutoFixNormal, "Eraser", ui.tool == Tool.ERASER) { vm.setTool(Tool.ERASER) }
-                    ToolItem(Icons.Default.Category, "Shape", ui.tool == Tool.SHAPE) { vm.setTool(Tool.SHAPE) }
+                    ToolItem(Icons.Default.NearMe, stringResource(R.string.tool_select), ui.tool == Tool.SELECT) { vm.setTool(Tool.SELECT) }
+                    ToolItem(Icons.Default.TextFields, stringResource(R.string.tool_text), ui.tool == Tool.TEXT) { vm.setTool(Tool.TEXT) }
+                    ToolItem(Icons.Default.Draw, stringResource(R.string.tool_pen), ui.tool == Tool.PEN) { focusManager.clearFocus(); vm.setTool(Tool.PEN) }
+                    ToolItem(Icons.Default.AutoFixNormal, stringResource(R.string.tool_eraser), ui.tool == Tool.ERASER) { vm.setTool(Tool.ERASER) }
+                    ToolItem(Icons.Default.Category, stringResource(R.string.tool_shape), ui.tool == Tool.SHAPE) { vm.setTool(Tool.SHAPE) }
                     NavigationBarItem(
                         selected = false,
                         onClick = { imageMenu = true },
@@ -234,18 +236,18 @@ fun EditorScreen(cardId: Long, back: () -> Unit, openCard: (Long) -> Unit) {
                             Box {
                                 Icon(Icons.Default.Image, null)
                                 DropdownMenu(expanded = imageMenu, onDismissRequest = { imageMenu = false }) {
-                                    DropdownMenuItem(text = { Text("Gallery") }, onClick = {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.gallery)) }, onClick = {
                                         imageMenu = false
                                         pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                     })
-                                    DropdownMenuItem(text = { Text("Camera") }, onClick = {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.camera)) }, onClick = {
                                         imageMenu = false
                                         takePicture.launch(cameraUri)
                                     })
                                 }
                             }
                         },
-                        label = { Text("Picture") },
+                        label = { Text(stringResource(R.string.tool_picture)) },
                     )
                 }
             }
@@ -254,7 +256,7 @@ fun EditorScreen(cardId: Long, back: () -> Unit, openCard: (Long) -> Unit) {
 
     when (dialog) {
         "background" -> ColorPickerDialog(
-            title = "Card color",
+            title = stringResource(R.string.card_color),
             initial = ui.snapshot.backgroundColor,
             withOpacity = false,
             onPick = { col -> dialog = null; vm.commitBackground(col or 0xFF000000.toInt()) },
@@ -267,15 +269,15 @@ fun EditorScreen(cardId: Long, back: () -> Unit, openCard: (Long) -> Unit) {
                 dialog = null
                 scope.launch {
                     c.repository.moveCard(cardId, to)
-                    snackbar.showSnackbar("Moved to ${targets.firstOrNull { it.chapterId == to }?.chapterName.orEmpty()}")
+                    snackbar.showSnackbar(context.getString(R.string.moved_to, targets.firstOrNull { it.chapterId == to }?.chapterName.orEmpty()))
                 }
             },
             onDismiss = { dialog = null },
         )
         "delete" -> ConfirmDialog(
-            title = "Delete card?",
-            text = "\"${ui.title.ifBlank { "Untitled" }}\" will be deleted.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.delete_card_title),
+            text = stringResource(R.string.delete_card_text, ui.title.ifBlank { stringResource(R.string.untitled) }),
+            confirmLabel = stringResource(R.string.delete),
             onConfirm = {
                 dialog = null
                 vm.discard()

@@ -1,5 +1,7 @@
 package com.skar.indexed.ui.library
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,12 +51,12 @@ fun SearchScreen(back: () -> Unit, openCard: (Long) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Default.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(R.string.back)) } },
                 title = {
                     TextField(
                         value = query,
                         onValueChange = { vm.query.value = it },
-                        placeholder = { Text("Search cards") },
+                        placeholder = { Text(stringResource(R.string.search_cards)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         colors = TextFieldDefaults.colors(
@@ -67,13 +69,13 @@ fun SearchScreen(back: () -> Unit, openCard: (Long) -> Unit) {
                     )
                 },
                 actions = {
-                    if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = "" }) { Icon(Icons.Default.Close, "Clear") }
+                    if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = "" }) { Icon(Icons.Default.Close, stringResource(R.string.clear)) }
                 },
             )
         },
     ) { padding ->
         if (query.isNotBlank() && results.isEmpty()) {
-            EmptyHint("No cards found.", Modifier.padding(padding))
+            EmptyHint(stringResource(R.string.no_cards_found), Modifier.padding(padding))
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {
                 items(results, key = { it.cardId }) { hit ->
@@ -88,7 +90,7 @@ fun SearchScreen(back: () -> Unit, openCard: (Long) -> Unit) {
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (hit.title.isBlank()) {
-                            Text("Untitled", fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.outline)
+                            Text(stringResource(R.string.untitled), fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.outline)
                         } else {
                             Text(hit.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }

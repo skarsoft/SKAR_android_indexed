@@ -1,5 +1,7 @@
 package com.skar.indexed.ui.library
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -101,17 +103,17 @@ fun ChapterScreen(
         topBar = {
             TopAppBar(
                 title = { Text(chapter?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Default.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Default.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
-                    IconButton(onClick = { vm.addCard(openCard) }) { Icon(Icons.Default.Add, "Add card") }
+                    IconButton(onClick = { vm.addCard(openCard) }) { Icon(Icons.Default.Add, stringResource(R.string.add_card)) }
                     Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
+                        IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; dialog = "rename" })
-                            DropdownMenuItem(text = { Text("Clear all marks") }, onClick = { menu = false; dialog = "clear" })
-                            DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; transfer.share(ExportScope.Chapter(chapterId)) })
-                            DropdownMenuItem(text = { Text("Save to file") }, onClick = { menu = false; transfer.saveToFile(ExportScope.Chapter(chapterId)) })
-                            DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; dialog = "delete" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, onClick = { menu = false; dialog = "rename" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.clear_all_marks)) }, onClick = { menu = false; dialog = "clear" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.share)) }, onClick = { menu = false; transfer.share(ExportScope.Chapter(chapterId)) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.save_to_file)) }, onClick = { menu = false; transfer.saveToFile(ExportScope.Chapter(chapterId)) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { menu = false; dialog = "delete" })
                         }
                     }
                 },
@@ -123,7 +125,7 @@ fun ChapterScreen(
                     Button(
                         onClick = { testSheet = true },
                         modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).height(48.dp),
-                    ) { Text("Test") }
+                    ) { Text(stringResource(R.string.test)) }
                 }
             }
         },
@@ -131,7 +133,7 @@ fun ChapterScreen(
     ) { padding ->
         when {
             cards == null -> Unit
-            list.isEmpty() -> EmptyHint("No cards yet.\nTap + to write your first card.", Modifier.padding(padding))
+            list.isEmpty() -> EmptyHint(stringResource(R.string.chapter_empty), Modifier.padding(padding))
             else -> ReorderableList(
                 items = list,
                 key = { it.id },
@@ -151,29 +153,29 @@ fun ChapterScreen(
                             ) {
                                 Box(Modifier.width(6.dp).fillMaxHeight().background(subjectColor?.color?.let { Color(it) } ?: Color.Transparent))
                                 if (card.title.isBlank()) {
-                                    Text("Untitled", fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.outline,
+                                    Text(stringResource(R.string.untitled), fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.outline,
                                         modifier = Modifier.weight(1f).padding(horizontal = 16.dp))
                                 } else {
                                     Text(card.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1,
                                         overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 16.dp))
                                 }
                                 if (card.stillLearning) {
-                                    Icon(Icons.Default.Flag, "Still learning", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.tertiary)
+                                    Icon(Icons.Default.Flag, stringResource(R.string.still_learning), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.tertiary)
                                 }
-                                Icon(Icons.Default.DragHandle, "Drag to reorder", handle.padding(16.dp), tint = MaterialTheme.colorScheme.outline)
+                                Icon(Icons.Default.DragHandle, stringResource(R.string.drag_to_reorder), handle.padding(16.dp), tint = MaterialTheme.colorScheme.outline)
                             }
                             DropdownMenu(expanded = cardMenu?.id == card.id, onDismissRequest = { cardMenu = null }) {
                                 if (card.stillLearning) {
-                                    DropdownMenuItem(text = { Text("Clear mark") }, onClick = { cardMenu = null; vm.setMark(card.id, false) })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.clear_mark)) }, onClick = { cardMenu = null; vm.setMark(card.id, false) })
                                 } else {
-                                    DropdownMenuItem(text = { Text("Mark as still learning") }, onClick = { cardMenu = null; vm.setMark(card.id, true) })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.mark_still_learning)) }, onClick = { cardMenu = null; vm.setMark(card.id, true) })
                                 }
-                                DropdownMenuItem(text = { Text("Move to chapter") }, onClick = {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.move_to_chapter)) }, onClick = {
                                     cardMenu = null
                                     scope.launch { targets = vm.targets(); cardDialog = "move" to card }
                                 })
-                                DropdownMenuItem(text = { Text("Duplicate") }, onClick = { cardMenu = null; vm.duplicate(card.id) })
-                                DropdownMenuItem(text = { Text("Delete") }, onClick = { cardMenu = null; cardDialog = "delete" to card })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) }, onClick = { cardMenu = null; vm.duplicate(card.id) })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { cardMenu = null; cardDialog = "delete" to card })
                             }
                         }
                         HorizontalDivider()
@@ -185,18 +187,18 @@ fun ChapterScreen(
 
     val ch = chapter
     when (dialog) {
-        "rename" -> NameDialog("Rename chapter", ch?.name.orEmpty(), "Rename", { vm.rename(it); dialog = null }, { dialog = null })
+        "rename" -> NameDialog(stringResource(R.string.rename_chapter), ch?.name.orEmpty(), stringResource(R.string.rename), { vm.rename(it); dialog = null }, { dialog = null })
         "clear" -> ConfirmDialog(
-            "Clear all marks?",
-            "Every card in ${ch?.name.orEmpty()} will no longer be marked as still learning.",
-            "Clear",
+            stringResource(R.string.clear_all_marks_title),
+            stringResource(R.string.clear_all_marks_text, ch?.name.orEmpty()),
+            stringResource(R.string.clear),
             { vm.clearMarks(); dialog = null },
             { dialog = null },
         )
         "delete" -> ConfirmDialog(
-            "Delete ${ch?.name.orEmpty()}?",
-            "${cardsLabel(list.size)} will be deleted.",
-            "Delete",
+            stringResource(R.string.delete_named, ch?.name.orEmpty()),
+            stringResource(R.string.will_be_deleted, cardsLabel(list.size)),
+            stringResource(R.string.delete),
             { dialog = null; vm.delete(back) },
             { dialog = null },
         )
@@ -210,9 +212,9 @@ fun ChapterScreen(
                 onDismiss = { cardDialog = null },
             )
             "delete" -> ConfirmDialog(
-                "Delete card?",
-                "\"${card.title.ifBlank { "Untitled" }}\" will be deleted.",
-                "Delete",
+                stringResource(R.string.delete_card_title),
+                stringResource(R.string.delete_card_text, card.title.ifBlank { stringResource(R.string.untitled) }),
+                stringResource(R.string.delete),
                 { vm.deleteCard(card.id); cardDialog = null },
                 { cardDialog = null },
             )
@@ -220,7 +222,7 @@ fun ChapterScreen(
     }
     if (testSheet) {
         TestSetupSheet(
-            title = "Test ${ch?.name.orEmpty()}",
+            title = stringResource(R.string.test_named, ch?.name.orEmpty()),
             cardCount = list.size,
             learningCount = learning,
             shuffle = shuffle,

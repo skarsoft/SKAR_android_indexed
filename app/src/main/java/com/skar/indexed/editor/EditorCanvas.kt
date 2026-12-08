@@ -1,5 +1,7 @@
 package com.skar.indexed.editor
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -366,7 +368,7 @@ fun EditorCanvas(
                 else -> 0
             }
             ColorPickerDialog(
-                title = if (styled is TextBox) "Box color" else "Color",
+                title = if (styled is TextBox) stringResource(R.string.box_color) else stringResource(R.string.color),
                 initial = initial,
                 withOpacity = styled is TextBox,
                 onPick = { c ->
@@ -384,7 +386,7 @@ fun EditorCanvas(
         }
         "fill" -> if (styled is Shape) {
             ColorPickerDialog(
-                title = "Fill",
+                title = stringResource(R.string.fill),
                 initial = styled.fillColor,
                 withOpacity = true,
                 onPick = { c -> styleDialog = null; vm.commit(content.replace(styled.copy(fillColor = c))) },
@@ -396,15 +398,15 @@ fun EditorCanvas(
             var w by remember(styled.id) { mutableFloatStateOf(initial) }
             AlertDialog(
                 onDismissRequest = { styleDialog = null },
-                title = { Text("Thickness") },
+                title = { Text(stringResource(R.string.thickness)) },
                 text = { Slider(value = w, onValueChange = { w = it }, valueRange = 1f..30f) },
                 confirmButton = {
                     TextButton(onClick = {
                         styleDialog = null
                         vm.commit(content.replace(if (styled is Stroke) styled.copy(width = w) else (styled as Shape).copy(strokeWidth = w)))
-                    }) { Text("OK") }
+                    }) { Text(stringResource(R.string.ok)) }
                 },
-                dismissButton = { TextButton(onClick = { styleDialog = null }) { Text("Cancel") } },
+                dismissButton = { TextButton(onClick = { styleDialog = null }) { Text(stringResource(R.string.cancel)) } },
             )
         }
     }
@@ -592,20 +594,20 @@ private fun SelectionActions(
     ) {
         Row {
             if (obj is TextBox) {
-                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, "Edit text") }
-                IconButton(onClick = { onStyle("color:${obj.id}") }) { Icon(Icons.Default.FormatColorFill, "Box color") }
+                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, stringResource(R.string.edit_text)) }
+                IconButton(onClick = { onStyle("color:${obj.id}") }) { Icon(Icons.Default.FormatColorFill, stringResource(R.string.box_color)) }
             }
             if (obj is Stroke || obj is Shape) {
-                IconButton(onClick = { onStyle("color:${obj.id}") }) { Icon(Icons.Default.Palette, "Color") }
-                IconButton(onClick = { onStyle("width:${obj.id}") }) { Icon(Icons.Default.LineWeight, "Thickness") }
+                IconButton(onClick = { onStyle("color:${obj.id}") }) { Icon(Icons.Default.Palette, stringResource(R.string.color)) }
+                IconButton(onClick = { onStyle("width:${obj.id}") }) { Icon(Icons.Default.LineWeight, stringResource(R.string.thickness)) }
             }
             if (obj is Shape) {
-                IconButton(onClick = { onStyle("fill:${obj.id}") }) { Icon(Icons.Default.FormatColorFill, "Fill") }
+                IconButton(onClick = { onStyle("fill:${obj.id}") }) { Icon(Icons.Default.FormatColorFill, stringResource(R.string.fill)) }
             }
-            IconButton(onClick = onDuplicate) { Icon(Icons.Default.ContentCopy, "Duplicate") }
-            IconButton(onClick = onFront) { Icon(Icons.Default.FlipToFront, "Bring to front") }
-            IconButton(onClick = onBack) { Icon(Icons.Default.FlipToBack, "Send to back") }
-            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, "Delete") }
+            IconButton(onClick = onDuplicate) { Icon(Icons.Default.ContentCopy, stringResource(R.string.duplicate)) }
+            IconButton(onClick = onFront) { Icon(Icons.Default.FlipToFront, stringResource(R.string.bring_to_front)) }
+            IconButton(onClick = onBack) { Icon(Icons.Default.FlipToBack, stringResource(R.string.send_to_back)) }
+            IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, stringResource(R.string.delete)) }
         }
     }
 }

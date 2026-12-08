@@ -1,5 +1,7 @@
 package com.skar.indexed.transfer
 
+import androidx.compose.ui.res.stringResource
+import com.skar.indexed.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -67,7 +69,7 @@ class TransferController internal constructor(
     /** Send a subject or chapter to another app. */
     fun share(exportScope: ExportScope) {
         scope.launch {
-            busy = "Preparing…"
+            busy = context.getString(R.string.preparing)
             try {
                 val file = withContext(Dispatchers.IO) {
                     val dir = File(context.cacheDir, "exports").apply { mkdirs() }
@@ -84,12 +86,12 @@ class TransferController internal constructor(
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 context.startActivity(
-                    Intent.createChooser(send, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    Intent.createChooser(send, context.getString(R.string.share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             } catch (e: Exception) {
-                snackbar.showSnackbar("Couldn't prepare the file")
+                snackbar.showSnackbar(context.getString(R.string.prepare_failed))
             } catch (e: OutOfMemoryError) {
-                snackbar.showSnackbar("Not enough memory to prepare the file")
+                snackbar.showSnackbar(context.getString(R.string.prepare_no_memory))
             } finally {
                 busy = null
             }
@@ -105,11 +107,11 @@ class TransferController internal constructor(
         if (target == null) {
             // Should not happen; never leave an empty file looking like a backup.
             runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
-            scope.launch { snackbar.showSnackbar("Couldn't save the file. Please try again.") }
+            scope.launch { snackbar.showSnackbar(context.getString(R.string.save_try_again)) }
             return
         }
         scope.launch {
-            busy = "Saving…"
+            busy = context.getString(R.string.saving)
             val ok = try {
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { c.exporter.export(target, it) }
@@ -123,21 +125,21 @@ class TransferController internal constructor(
             }
             if (!ok) runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
             busy = null
-            snackbar.showSnackbar(if (ok) "Saved" else "Couldn't save the file")
+            snackbar.showSnackbar(context.getString(if (ok) R.string.saved else R.string.save_failed))
         }
     }
 
     internal fun onOpened(uri: Uri?) {
         if (uri == null) return
         scope.launch {
-            busy = "Reading…"
+            busy = context.getString(R.string.reading)
             try {
                 val parsed = withContext(Dispatchers.IO) {
                     val input = try {
                         context.contentResolver.openInputStream(uri)
                     } catch (e: Exception) {
                         null
-                    } ?: throw ImportException("Couldn't read the file")
+                    } ?: throw ImportException(R.string.import_unreadable)
                     input.use { c.importer.read(it) }
                 }
                 if (parsed.manifest.kind == ExportKind.CHAPTER) {
@@ -148,26 +150,27 @@ class TransferController internal constructor(
                 }
             } catch (e: ImportException) {
                 busy = null
-                snackbar.showSnackbar(e.userMessage)
+                snackbar.showSnackbar(context.getString(e.messageRes))
             }
         }
     }
 
     internal fun commit(parsed: ParsedImport, target: ImportTarget) {
         scope.launch {
-            busy = "Importing…"
+            busy = context.getString(R.string.importing)
             try {
                 val r = c.importer.commit(parsed, target)
                 busy = null
                 val parts = buildList {
-                    if (r.subjects > 0) add(if (r.subjects == 1) "1 subject" else "${r.subjects} subjects")
-                    add(if (r.chapters == 1) "1 chapter" else "${r.chapters} chapters")
-                    add(if (r.cards == 1) "1 card" else "${r.cards} cards")
+                    val res = context.resources
+                    if (r.subjects > 0) add(res.getQuantityString(R.plurals.subjects, r.subjects, r.subjects))
+                    add(res.getQuantityString(R.plurals.chapters, r.chapters, r.chapters))
+                    add(res.getQuantityString(R.plurals.cards, r.cards, r.cards))
                 }
-                snackbar.showSnackbar("Imported " + parts.joinToString(", "))
+                snackbar.showSnackbar(context.getString(R.string.imported, parts.joinToString(", ")))
             } catch (e: ImportException) {
                 busy = null
-                snackbar.showSnackbar(e.userMessage)
+                snackbar.showSnackbar(context.getString(e.messageRes))
             }
         }
     }
@@ -196,12 +199,12 @@ fun rememberTransfer(snackbar: SnackbarHostState): TransferController {
 
     controller.busy?.let { BusyDialog(it) }
     controller.chapterImport?.let { (parsed, subjects) ->
-        val subjectName = parsed.manifest.subjects.firstOrNull()?.name ?: "Imported"
+        val subjectName = parsed.manifest.subjects.firstOrNull()?.name ?: stringResource(R.string.imported_subject_name)
         val options: List<Pair<ImportTarget, String>> =
-            listOf<Pair<ImportTarget, String>>(ImportTarget.IntoNewSubject(subjectName) to "New subject: $subjectName") +
+            listOf<Pair<ImportTarget, String>>(ImportTarget.IntoNewSubject(subjectName) to stringResource(R.string.new_subject_named, subjectName)) +
                 subjects.map { ImportTarget.IntoSubject(it.id) to it.name }
         ChooseDialog(
-            title = "Add chapter to",
+            title = stringResource(R.string.add_chapter_to),
             options = options,
             onPick = { target ->
                 controller.chapterImport = null
