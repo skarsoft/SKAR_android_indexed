@@ -1,0 +1,183 @@
+package com.skar.indexed.transfer
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import com.skar.indexed.AppContainer
+import com.skar.indexed.data.SubjectEntity
+import com.skar.indexed.ui.common.BusyDialog
+import com.skar.indexed.ui.common.ChooseDialog
+import com.skar.indexed.ui.common.container
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+
+/** Backup, share, save and import actions for one screen, with their dialogs and messages. */
+class TransferController internal constructor(
+    private val context: Context,
+    private val c: AppContainer,
+    private val scope: CoroutineScope,
+    private val snackbar: SnackbarHostState,
+) {
+    internal var busy by mutableStateOf<String?>(null)
+    internal var pendingSave: ExportScope? = null
+    internal var chapterImport by mutableStateOf<Pair<ParsedImport, List<SubjectEntity>>?>(null)
+    internal lateinit var launchCreate: (String) -> Unit
+    internal lateinit var launchOpen: () -> Unit
+
+    /** Save a file through the system file picker. */
+    fun saveToFile(exportScope: ExportScope) {
+        scope.launch {
+            pendingSave = exportScope
+            launchCreate(c.exporter.suggestedName(exportScope))
+        }
+    }
+
+    fun backupAll() = saveToFile(ExportScope.All)
+
+    /** Send a subject or chapter to another app. */
+    fun share(exportScope: ExportScope) {
+        scope.launch {
+            busy = "Preparing…"
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+                    dir.listFiles()?.forEach { it.delete() }
+                    val f = File(dir, c.exporter.suggestedName(exportScope))
+                    f.outputStream().use { c.exporter.export(exportScope, it) }
+                    f
+                }
+                val uri = FileProvider.getUriForFile(context, "com.skar.indexed.files", file)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/zip"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    clipData = android.content.ClipData.newRawUri(file.name, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(
+                    Intent.createChooser(send, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (e: Exception) {
+                snackbar.showSnackbar("Couldn't prepare the file")
+            } finally {
+                busy = null
+            }
+        }
+    }
+
+    fun import() = launchOpen()
+
+    internal fun onCreated(uri: Uri?) {
+        val target = pendingSave ?: return
+        pendingSave = null
+        if (uri == null) return
+        scope.launch {
+            busy = "Saving…"
+            val ok = try {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri, "wt")?.use { c.exporter.export(target, it) }
+                        ?: throw IOException("Can't open")
+                }
+                true
+            } catch (e: Exception) {
+                false
+            }
+            busy = null
+            snackbar.showSnackbar(if (ok) "Saved" else "Couldn't save the file")
+        }
+    }
+
+    internal fun onOpened(uri: Uri?) {
+        if (uri == null) return
+        scope.launch {
+            busy = "Reading…"
+            try {
+                val parsed = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { c.importer.read(it) }
+                        ?: throw ImportException("Couldn't read the file")
+                }
+                if (parsed.manifest.kind == ExportKind.CHAPTER) {
+                    busy = null
+                    chapterImport = parsed to c.repository.allSubjects()
+                } else {
+                    commit(parsed, ImportTarget.AsNewSubjects)
+                }
+            } catch (e: ImportException) {
+                busy = null
+                snackbar.showSnackbar(e.userMessage)
+            }
+        }
+    }
+
+    internal fun commit(parsed: ParsedImport, target: ImportTarget) {
+        scope.launch {
+            busy = "Importing…"
+            try {
+                val r = c.importer.commit(parsed, target)
+                busy = null
+                val parts = buildList {
+                    if (r.subjects > 0) add(if (r.subjects == 1) "1 subject" else "${r.subjects} subjects")
+                    add(if (r.chapters == 1) "1 chapter" else "${r.chapters} chapters")
+                    add(if (r.cards == 1) "1 card" else "${r.cards} cards")
+                }
+                snackbar.showSnackbar("Imported " + parts.joinToString(", "))
+            } catch (e: ImportException) {
+                busy = null
+                snackbar.showSnackbar(e.userMessage)
+            }
+        }
+    }
+
+    internal fun cancelChapterImport() {
+        chapterImport?.let { c.importer.discard(it.first) }
+        chapterImport = null
+    }
+}
+
+@Composable
+fun rememberTransfer(snackbar: SnackbarHostState): TransferController {
+    val context = LocalContext.current
+    val c = container()
+    val scope = rememberCoroutineScope()
+    val controller = remember { TransferController(context, c, scope, snackbar) }
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) {
+        controller.onCreated(it)
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+        controller.onOpened(it)
+    }
+    controller.launchCreate = { name -> create.launch(name) }
+    controller.launchOpen = { open.launch(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed")) }
+
+    controller.busy?.let { BusyDialog(it) }
+    controller.chapterImport?.let { (parsed, subjects) ->
+        val subjectName = parsed.manifest.subjects.firstOrNull()?.name ?: "Imported"
+        val options: List<Pair<ImportTarget, String>> =
+            listOf<Pair<ImportTarget, String>>(ImportTarget.IntoNewSubject(subjectName) to "New subject: $subjectName") +
+                subjects.map { ImportTarget.IntoSubject(it.id) to it.name }
+        ChooseDialog(
+            title = "Add chapter to",
+            options = options,
+            onPick = { target ->
+                controller.chapterImport = null
+                controller.commit(parsed, target)
+            },
+            onDismiss = { controller.cancelChapterImport() },
+        )
+    }
+    return controller
+}
