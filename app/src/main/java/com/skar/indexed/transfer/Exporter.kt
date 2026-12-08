@@ -1,8 +1,13 @@
+@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+
 package com.skar.indexed.transfer
 
 import com.skar.indexed.card.CardFormatException
 import com.skar.indexed.card.CardJson
+import com.skar.indexed.card.ImageItem
 import com.skar.indexed.card.imageFiles
+import kotlinx.serialization.json.encodeToStream
+import java.io.FilterOutputStream
 import com.skar.indexed.data.ImageStore
 import com.skar.indexed.data.IndexedDatabase
 import com.skar.indexed.data.SubjectEntity
@@ -22,7 +27,8 @@ class Exporter(private val db: IndexedDatabase, private val images: ImageStore) 
         val files = manifest.subjects.flatMap { s -> s.chapters.flatMap { c -> c.cards.flatMap { it.content.imageFiles() } } }.toSet()
         ZipOutputStream(out.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry(MANIFEST_NAME))
-            zip.write(CardJson.json.encodeToString(ExportManifest.serializer(), manifest).toByteArray())
+            // Streamed, so a big library doesn't need the whole JSON text in memory.
+            CardJson.json.encodeToStream(ExportManifest.serializer(), manifest, NonClosing(zip))
             zip.closeEntry()
             for (name in files) {
                 val f = images.file(name)
@@ -41,7 +47,9 @@ class Exporter(private val db: IndexedDatabase, private val images: ImageStore) 
                 ExChapter(
                     name = ch.name,
                     cards = dao.cardsOf(ch.id).mapNotNull { k ->
-                        val content = try { CardJson.decode(k.contentJson) } catch (e: CardFormatException) { return@mapNotNull null }
+                        val decoded = try { CardJson.decode(k.contentJson) } catch (e: CardFormatException) { return@mapNotNull null }
+                        // A picture file that has gone missing is left out, so the backup can still be restored.
+                        val content = decoded.copy(objects = decoded.objects.filter { it !is ImageItem || images.file(it.file).isFile })
                         ExCard(
                             title = k.title,
                             stillLearning = keepMarks && k.stillLearning,
@@ -78,6 +86,12 @@ class Exporter(private val db: IndexedDatabase, private val images: ImageStore) 
         is ExportScope.Subject -> safeFileName(dao.subject(scope.id)?.name ?: "Subject") + ".zip"
         is ExportScope.Chapter -> safeFileName(dao.chapter(scope.id)?.name ?: "Chapter") + ".zip"
     }
+}
+
+/** Lets the JSON writer flush without closing the zip stream underneath. */
+private class NonClosing(out: OutputStream) : FilterOutputStream(out) {
+    override fun write(b: ByteArray, off: Int, len: Int) = out.write(b, off, len)
+    override fun close() = flush()
 }
 
 private val unsafeChars = Regex("[^\\p{L}\\p{N} _-]")

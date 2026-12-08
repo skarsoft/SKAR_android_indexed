@@ -115,13 +115,19 @@ class LibraryRepository(
 
     suspend fun chapterTargets(): List<ChapterTarget> = dao.chapterTargets()
 
-    /** Every image file any card refers to. Unreadable cards keep nothing alive but are left alone. */
-    suspend fun referencedImages(): Set<String> =
-        dao.allContentJson().flatMapTo(mutableSetOf()) { json ->
+    /**
+     * Every image file any card refers to, or null if some card can't be read (then nothing may be
+     * deleted, because that card's pictures are unknown).
+     */
+    suspend fun referencedImages(): Set<String>? {
+        val all = mutableSetOf<String>()
+        for (json in dao.allContentJson()) {
             try {
-                CardJson.decode(json).imageFiles()
+                all += CardJson.decode(json).imageFiles()
             } catch (e: CardFormatException) {
-                emptySet()
+                return null
             }
         }
+        return all
+    }
 }

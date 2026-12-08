@@ -43,7 +43,8 @@ class ImageStore(val dir: File) {
     /** Copies a picture into the store, scaled down and turned upright. Returns its file name. */
     suspend fun importFrom(resolver: ContentResolver, uri: Uri): String = withContext(Dispatchers.IO) {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        // With inJustDecodeBounds the decoder returns null by design; only the sizes are filled in.
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds); Unit }
             ?: throw IOException("Can't open picture")
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IOException("Not a picture")
 

@@ -250,11 +250,13 @@ fun BoxScope.CardObjects(
                 else -> Unit
             }
         } else {
+            val paths = remember(run) { run.filterIsInstance<Stroke>().associate { it.id to strokePath(it.points) } }
             Canvas(Modifier.matchParentSize()) {
                 scale(density, density, pivot = Offset.Zero) {
                     for (o in run) {
                         if (o.id in hidden) continue
-                        drawCanvasObject(o, if (o.id in dimmed) 0.3f else 1f)
+                        val alpha = if (o.id in dimmed) 0.3f else 1f
+                        if (o is Stroke) drawStrokeObject(o, alpha, paths[o.id]) else drawCanvasObject(o, alpha)
                     }
                 }
             }
@@ -341,10 +343,10 @@ fun strokePath(points: List<Float>): Path {
     return path
 }
 
-private fun DrawScope.drawStrokeObject(s: Stroke, alpha: Float) {
+private fun DrawScope.drawStrokeObject(s: Stroke, alpha: Float, cached: Path? = null) {
     val highlighter = s.tool == PenTool.HIGHLIGHTER
     drawPath(
-        path = strokePath(s.points),
+        path = cached ?: strokePath(s.points),
         color = Color(s.color),
         alpha = alpha * if (highlighter) 0.4f else 1f,
         style = DrawStroke(width = s.width, cap = StrokeCap.Round, join = StrokeJoin.Round),

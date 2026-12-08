@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+
 package com.skar.indexed.transfer
 
 import androidx.room.withTransaction
@@ -14,6 +16,7 @@ import com.skar.indexed.data.SubjectEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.decodeFromStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -37,7 +40,9 @@ sealed interface ImportTarget {
 data class ImportResult(val subjects: Int, val chapters: Int, val cards: Int)
 
 private val imageName = Regex("^[A-Za-z0-9._-]{1,100}$")
-private const val MAX_MANIFEST_BYTES = 64L * 1024 * 1024
+private const val MAX_MANIFEST_BYTES = 512L * 1024 * 1024
+/** Where the manifest is unpacked; not a valid picture name ("+" is not allowed), so no clash. */
+private const val MANIFEST_FILE = "+manifest.json"
 private const val MAX_IMAGE_BYTES = 64L * 1024 * 1024
 
 /** Reads Indexed zip files. Always adds to the library; never changes or replaces what is there. */
@@ -49,7 +54,7 @@ class Importer(private val db: IndexedDatabase, private val images: ImageStore, 
         val dir = File(workDir, UUID.randomUUID().toString())
         dir.mkdirs()
         try {
-            var manifestText: String? = null
+            var manifestFound = false
             ZipInputStream(input.buffered()).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
@@ -57,25 +62,30 @@ class Importer(private val db: IndexedDatabase, private val images: ImageStore, 
                     when {
                         entry.isDirectory && (name == "images/" || name == "images") -> Unit
                         name == MANIFEST_NAME -> {
-                            manifestText = readLimited(zip, MAX_MANIFEST_BYTES).toString(Charsets.UTF_8)
+                            File(dir, MANIFEST_FILE).outputStream().use { out -> copyLimited(zip, out, MAX_MANIFEST_BYTES) }
+                            manifestFound = true
                         }
                         name.startsWith(IMAGES_PREFIX) -> {
                             val file = name.removePrefix(IMAGES_PREFIX)
-                            if (!imageName.matches(file) || file == "." || file == "..") throw notIndexed()
+                            if (!imageName.matches(file) || file == "." || file == ".." || file == MANIFEST_FILE) throw notIndexed()
                             File(dir, file).outputStream().use { out -> copyLimited(zip, out, MAX_IMAGE_BYTES) }
                         }
                         else -> throw notIndexed()
                     }
                 }
             }
-            val text = manifestText ?: throw notIndexed()
+            if (!manifestFound) throw notIndexed()
+            val manifestFile = File(dir, MANIFEST_FILE)
             val manifest = try {
-                CardJson.json.decodeFromString(ExportManifest.serializer(), text)
+                manifestFile.inputStream().buffered().use {
+                    CardJson.json.decodeFromStream(ExportManifest.serializer(), it)
+                }
             } catch (e: SerializationException) {
                 throw notIndexed()
             } catch (e: IllegalArgumentException) {
                 throw notIndexed()
             }
+            manifestFile.delete()
             if (manifest.formatVersion > EXPORT_FORMAT_VERSION ||
                 manifest.subjects.any { s -> s.chapters.any { c -> c.cards.any { it.content.version > com.skar.indexed.card.CARD_FORMAT_VERSION } } }
             ) {
@@ -92,12 +102,16 @@ class Importer(private val db: IndexedDatabase, private val images: ImageStore, 
         } catch (e: ImportException) {
             dir.deleteRecursively()
             throw e
-        } catch (e: ZipException) {
+        } catch (e: kotlinx.coroutines.CancellationException) {
             dir.deleteRecursively()
-            throw ImportException("This file is damaged or isn't an Indexed file")
+            throw e
         } catch (e: IOException) {
             dir.deleteRecursively()
-            throw ImportException("Couldn't read the file")
+            throw ImportException(if (e is ZipException) "This file is damaged or isn't an Indexed file" else "Couldn't read the file")
+        } catch (e: Exception) {
+            // e.g. IllegalArgumentException("MALFORMED") for entry names that aren't UTF-8.
+            dir.deleteRecursively()
+            throw ImportException("This file is damaged or isn't an Indexed file")
         }
     }
 
@@ -184,12 +198,6 @@ class Importer(private val db: IndexedDatabase, private val images: ImageStore, 
     }
 
     private fun notIndexed() = ImportException("This isn't an Indexed file")
-
-    private fun readLimited(input: InputStream, limit: Long): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
-        copyLimited(input, out, limit)
-        return out.toByteArray()
-    }
 
     private fun copyLimited(input: InputStream, out: java.io.OutputStream, limit: Long) {
         val buf = ByteArray(64 * 1024)

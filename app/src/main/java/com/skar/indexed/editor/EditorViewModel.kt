@@ -69,10 +69,9 @@ class EditorViewModel(
     val toolPrefs: StateFlow<ToolPrefs> = settings.toolPrefs.stateIn(viewModelScope, SharingStarted.Eagerly, ToolPrefs())
 
     private var history = EditorHistory(EditorSnapshot(CardContent(), WHITE))
-    private var saveJob: Job? = null
+    private var delayJob: Job? = null
     private var watchJob: Job? = null
     private val saveLock = Mutex()
-    private var dirty = false
     private var left = false
 
     /** Rich text state of the box being edited (shared by the canvas and the formatting bar). */
@@ -286,61 +285,71 @@ class EditorViewModel(
         return content.replace(box.copy(html = rich.toHtml()))
     }
 
+    /*
+     * Saving. All of this runs on the main thread, so the values written are read consistently.
+     * Each change bumps [changeVersion]; a write captures the content and its version at once and
+     * runs in [saveScope] under a FIFO lock, so a write that has started is never cancelled and
+     * writes land in order. Leaving or backgrounding the app writes whatever is newer at once.
+     */
+    private var changeVersion = 0L
+    private var queuedVersion = 0L
+
     private fun scheduleSave() {
         if (left || !_state.value.loaded || _state.value.missing) return
-        dirty = true
-        saveJob?.cancel()
-        saveJob = viewModelScope.launch {
+        changeVersion++
+        delayJob?.cancel()
+        delayJob = viewModelScope.launch {
             delay(SAVE_DELAY_MS)
-            save()
+            persist()
         }
     }
 
-    private suspend fun save() {
-        val s = _state.value
+    /** Starts writing the current state if it is newer than what was already queued. */
+    private fun persist(force: Boolean = false): Job? {
+        delayJob?.cancel()
+        if (!force && changeVersion <= queuedVersion) return null
+        queuedVersion = changeVersion
+        val title = _state.value.title
         val c = contentForSave()
         val bg = history.current.backgroundColor
-        saveLock.withLock {
-            if (!dirty) return
-            dirty = false
-            store.saveCard(cardId, s.title, bg, c)
+        return saveScope.launch {
+            withContext(NonCancellable) {
+                saveLock.withLock { store.saveCard(cardId, title, bg, c) }
+            }
         }
     }
 
     /** App going to the background: save now. */
     fun onStop() {
-        if (!dirty) return
-        saveJob?.cancel()
-        saveScope.launch { withContext(NonCancellable) { save() } }
+        if (left) return
+        persist()
     }
 
-    /** Leaving the card: save now, or delete it if nothing was ever written on it. */
+    /** Leaving the card: save now, or delete it if it is completely blank. */
     fun onLeave() {
         if (left) return
         if (!_state.value.loaded || _state.value.missing) return
         val title = _state.value.title
         val c = contentForSave()
-        left = true
-        saveJob?.cancel()
         if (isBlankCard(title, c)) {
-            saveScope.launch { withContext(NonCancellable) { store.deleteCard(cardId) } }
-        } else if (dirty) {
-            saveScope.launch { withContext(NonCancellable) { save() } }
+            left = true
+            delayJob?.cancel()
+            saveScope.launch { withContext(NonCancellable) { saveLock.withLock { store.deleteCard(cardId) } } }
+        } else {
+            persist()
+            left = true
         }
     }
 
     /** The card was deleted: never save it again. */
     fun discard() {
         left = true
-        saveJob?.cancel()
-        dirty = false
+        delayJob?.cancel()
     }
 
-    /** Saves at once and waits (before duplicating or moving the card). */
+    /** Saves at once and waits (before duplicating the card). */
     suspend fun flushNow() {
-        saveJob?.cancel()
-        dirty = true
-        save()
+        persist(force = true)?.join()
     }
 
     fun setStillLearning(on: Boolean) {

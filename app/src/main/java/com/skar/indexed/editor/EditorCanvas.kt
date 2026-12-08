@@ -48,7 +48,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import com.skar.indexed.ui.cardview.drawCanvasObject
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
@@ -102,9 +106,16 @@ private const val ERASER_RADIUS = 10f
 private enum class Handle { TL, T, TR, R, BR, B, BL, L, ROTATE }
 
 private sealed interface Draft {
-    data class Ink(val stroke: Stroke) : Draft
+    /** A stroke being drawn; [points] grows in place and [tick] tells the preview to redraw. */
+    class Ink(val stroke: Stroke, val points: ArrayList<Float>) : Draft
     data class Figure(val shape: Shape) : Draft
 }
+
+/** Card coordinates are stored to 0.1 unit, which keeps cards and backups small. */
+private fun round1(v: Float): Float = (v * 10f).roundToInt() / 10f
+
+/** Minimum distance between saved pen points, in card units. */
+private const val MIN_POINT_SPACING = 0.75f
 
 /** The card being edited: rendering, drawing tools, selection, and the text box being typed in. */
 @Composable
@@ -118,16 +129,14 @@ fun EditorCanvas(
 ) {
     val content = ui.snapshot.content
     var draft by remember { mutableStateOf<Draft?>(null) }
+    var draftTick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     var moving by remember { mutableStateOf<CanvasObject?>(null) }
     var erasing by remember { mutableStateOf<Set<String>>(emptySet()) }
     var styleDialog by remember { mutableStateOf<String?>(null) }
 
+    // Only a moved/resized object is merged into the card while dragging; drafts are drawn on top.
     val shown = moving?.let { content.replace(it) } ?: content
-    val shownWithDraft = when (val d = draft) {
-        is Draft.Ink -> shown.add(d.stroke)
-        is Draft.Figure -> shown.add(d.shape)
-        null -> shown
-    }
+    val shownWithDraft = shown
 
     val uiNow by rememberUpdatedState(ui)
     val prefsNow by rememberUpdatedState(prefs)
@@ -168,26 +177,25 @@ fun EditorCanvas(
                                     down.consume()
                                     val p = prefsNow
                                     val hl = p.penTool == PenTool.HIGHLIGHTER
-                                    val pts = mutableListOf(start.x, start.y)
-                                    var ink = Stroke(
+                                    val pts = arrayListOf(round1(start.x), round1(start.y))
+                                    val ink = Stroke(
                                         newObjectId(), p.penTool,
                                         if (hl) p.highlighterColor else p.penColor,
                                         if (hl) p.highlighterWidth else p.penWidth,
-                                        pts.toList(),
+                                        emptyList(),
                                     )
-                                    draft = Draft.Ink(ink)
+                                    draft = Draft.Ink(ink, pts)
                                     val ok = track(down) { pos ->
                                         val c = zoom.toCard(pos)
                                         val lx = pts[pts.size - 2]
                                         val ly = pts[pts.size - 1]
-                                        if (hypot(c.x - lx, c.y - ly) >= 1f / zoom.zoom) {
-                                            pts += c.x; pts += c.y
-                                            ink = ink.copy(points = pts.toList())
-                                            draft = Draft.Ink(ink)
+                                        if (hypot(c.x - lx, c.y - ly) >= MIN_POINT_SPACING) {
+                                            pts += round1(c.x); pts += round1(c.y)
+                                            draftTick++
                                         }
                                     }
                                     draft = null
-                                    if (ok) vm.commit(contentNow.add(ink))
+                                    if (ok) vm.commit(contentNow.add(ink.copy(points = pts.toList())))
                                 }
                                 Tool.ERASER -> {
                                     down.consume()
@@ -218,7 +226,10 @@ fun EditorCanvas(
                                     }
                                     draft = null
                                     if (ok && hypot(shape.x2 - shape.x1, shape.y2 - shape.y1) >= 4f) {
-                                        vm.commit(contentNow.add(shape))
+                                        vm.commit(contentNow.add(shape.copy(
+                                            x1 = round1(shape.x1), y1 = round1(shape.y1),
+                                            x2 = round1(shape.x2), y2 = round1(shape.y2),
+                                        )))
                                     }
                                 }
                                 Tool.TEXT -> {
@@ -274,6 +285,20 @@ fun EditorCanvas(
                         }
                     }
             ) {
+                // Draft stroke or shape, drawn above the card without touching the card's layers.
+                Canvas(Modifier.fillMaxSize()) {
+                    draftTick // redraw as points are added
+                    val d = draft ?: return@Canvas
+                    val obj = when (d) {
+                        is Draft.Ink -> d.stroke.copy(points = d.points.toList())
+                        is Draft.Figure -> d.shape
+                    }
+                    clipRect {
+                        translate(zoom.pan.x, zoom.pan.y) {
+                            scale(zoom.scale, zoom.scale, pivot = Offset.Zero) { drawCanvasObject(obj) }
+                        }
+                    }
+                }
                 SelectionOverlay(shown, ui, zoom, rotateOffsetPx)
                 val sel = shown.find(ui.selectedId)
                 if (sel != null && moving == null && ui.tool == Tool.SELECT) {
@@ -322,6 +347,10 @@ fun EditorCanvas(
                 }
                 LaunchedEffect(box.id, zoom.viewport) {
                     zoom.reveal(box.y, box.y + min(box.height, 160f))
+                }
+                // Keep the end of the text (where typing usually happens) above the keyboard as the box grows.
+                LaunchedEffect(box.height) {
+                    zoom.reveal(box.y + box.height - min(box.height, 48f), box.y + box.height)
                 }
             }
         },

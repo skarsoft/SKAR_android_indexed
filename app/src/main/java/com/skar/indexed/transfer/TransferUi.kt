@@ -32,9 +32,24 @@ class TransferController internal constructor(
     private val c: AppContainer,
     private val scope: CoroutineScope,
     private val snackbar: SnackbarHostState,
+    /** What the open "create document" picker is for; saveable, so it survives activity recreation. */
+    private val pendingSaveState: androidx.compose.runtime.MutableState<String?>,
 ) {
     internal var busy by mutableStateOf<String?>(null)
-    internal var pendingSave: ExportScope? = null
+    private var pendingSave: ExportScope?
+        get() = when (val v = pendingSaveState.value) {
+            null -> null
+            "all" -> ExportScope.All
+            else -> v.substring(2).toLongOrNull()?.let { if (v.startsWith("s:")) ExportScope.Subject(it) else ExportScope.Chapter(it) }
+        }
+        set(value) {
+            pendingSaveState.value = when (value) {
+                null -> null
+                ExportScope.All -> "all"
+                is ExportScope.Subject -> "s:${value.id}"
+                is ExportScope.Chapter -> "c:${value.id}"
+            }
+        }
     internal var chapterImport by mutableStateOf<Pair<ParsedImport, List<SubjectEntity>>?>(null)
     internal lateinit var launchCreate: (String) -> Unit
     internal lateinit var launchOpen: () -> Unit
@@ -73,6 +88,8 @@ class TransferController internal constructor(
                 )
             } catch (e: Exception) {
                 snackbar.showSnackbar("Couldn't prepare the file")
+            } catch (e: OutOfMemoryError) {
+                snackbar.showSnackbar("Not enough memory to prepare the file")
             } finally {
                 busy = null
             }
@@ -82,9 +99,15 @@ class TransferController internal constructor(
     fun import() = launchOpen()
 
     internal fun onCreated(uri: Uri?) {
-        val target = pendingSave ?: return
+        val target = pendingSave
         pendingSave = null
         if (uri == null) return
+        if (target == null) {
+            // Should not happen; never leave an empty file looking like a backup.
+            runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
+            scope.launch { snackbar.showSnackbar("Couldn't save the file. Please try again.") }
+            return
+        }
         scope.launch {
             busy = "Saving…"
             val ok = try {
@@ -95,7 +118,10 @@ class TransferController internal constructor(
                 true
             } catch (e: Exception) {
                 false
+            } catch (e: OutOfMemoryError) {
+                false
             }
+            if (!ok) runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
             busy = null
             snackbar.showSnackbar(if (ok) "Saved" else "Couldn't save the file")
         }
@@ -107,8 +133,12 @@ class TransferController internal constructor(
             busy = "Reading…"
             try {
                 val parsed = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { c.importer.read(it) }
-                        ?: throw ImportException("Couldn't read the file")
+                    val input = try {
+                        context.contentResolver.openInputStream(uri)
+                    } catch (e: Exception) {
+                        null
+                    } ?: throw ImportException("Couldn't read the file")
+                    input.use { c.importer.read(it) }
                 }
                 if (parsed.manifest.kind == ExportKind.CHAPTER) {
                     busy = null
@@ -153,7 +183,8 @@ fun rememberTransfer(snackbar: SnackbarHostState): TransferController {
     val context = LocalContext.current
     val c = container()
     val scope = rememberCoroutineScope()
-    val controller = remember { TransferController(context, c, scope, snackbar) }
+    val pendingSave = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    val controller = remember { TransferController(context, c, scope, snackbar, pendingSave) }
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) {
         controller.onCreated(it)
     }

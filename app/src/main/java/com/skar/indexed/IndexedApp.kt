@@ -22,7 +22,9 @@ class IndexedApp : Application() {
     override fun onCreate() {
         super.onCreate()
         appScope.launch(Dispatchers.IO) {
-            runCatching { container.imageStore.sweep(container.repository.referencedImages()) }
+            runCatching {
+                container.repository.referencedImages()?.let { container.imageStore.sweep(it) }
+            }
         }
     }
 }
